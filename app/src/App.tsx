@@ -6,6 +6,7 @@ import { Home } from "./pages/Home";
 import { Placeholder } from "./pages/Placeholder";
 import { Scanner } from "./pages/Scanner";
 import { Account } from "./pages/Account";
+import { Inspector } from "./pages/Inspector";
 
 export const ROUTES = [
   { path: "scanner", label: "Scanner" },
@@ -117,6 +118,9 @@ export function App(): JSX.Element {
   switch (route) {
     case "":
       page = <Home />;
+      break;
+    case "inspector":
+      page = <Inspector key={query} query={query} />;
       break;
     case "account":
       page = <Account />;

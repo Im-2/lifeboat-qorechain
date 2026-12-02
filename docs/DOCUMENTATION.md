@@ -53,6 +53,7 @@ Your ML-DSA private key is generated and used only in your browser. It is never 
 | `PQAuth` | Library that calls the two precompiles, validates their answers and builds the signed digest |
 | `LifeboatAccount` | Per-user smart account that runs actions only with a valid post-quantum signature |
 | `LifeboatFactory` | Creates accounts at deterministic addresses and records which account belongs to which owner |
+| `PQEscrow`, `PQDao` | Modules for escrow and a voted treasury; usable only by Lifeboat accounts |
 | Frontend | Static single-page app: home, scanner, account, migrate, inspector, recovery and docs |
 | Chain | Source of truth: keys, nonces, limits and balances all live on chain |
 
@@ -216,9 +217,16 @@ All three are deployed in `LifeboatAccount` v2 (factory v2), covered by 22 tests
 
   Any policy or owner change voids queued items. Queued transfers skip the daily limit but keep the allowlist.
 
+  The threshold applies to each call on its own. A holder of the PQ key could split one large transfer into several calls below the threshold, so the timelock only holds if you also set a daily limit, which counts every call. Set both.
+
 ### 5.5 Modules
 
-Not deployed in this version. The escrow and DAO treasury modules described in the build plan are not part of the deployed contracts yet.
+Two modules are deployed on diana and each ran once for real (see "Key transactions"). Both accept calls only from accounts that `LifeboatFactory.isLifeboat` knows. A Lifeboat account calls a module only through `execute` or `executeBatch`, which need the owner's ML-DSA-87 signature. So a module can never move funds for someone who did not sign with their post-quantum key, and the modules contain no signature code of their own. Both are immutable, with no admin.
+
+- **`PQEscrow`.** `create(beneficiary, arbitrator, deadline)` locks `msg.value` for a deal between three Lifeboat accounts (the arbitrator is optional). The depositor or arbitrator can `release` to the beneficiary. The beneficiary or arbitrator can `refund` to the depositor, and the depositor can reclaim after the deadline. A deal settles once. On diana, a release attempted by the beneficiary was refused, and the depositor's release paid the beneficiary 0.5 QOR.
+- **`PQDao`.** Members are Lifeboat accounts fixed at deployment, with a fixed quorum and voting period (here 2 of 3 and 60 seconds). A member proposes a call from the treasury, each member votes once from their account, and after the vote anyone can `execute` a proposal whose yes votes reach the quorum and exceed the no votes. On diana, two PQ-signed yes votes passed a proposal, an early execute was refused (`StillOpen`), and the execution paid 0.2 QOR.
+
+Each vote or escrow action costs a normal PQ-signed action (about 270,000 to 400,000 gas). A vote batch from several members is therefore several transactions, one per member.
 
 ---
 
@@ -244,7 +252,8 @@ Each exposed balance and approval is listed with a link to fix it. **Migrate** m
 - Moving funds out of a Lifeboat account requires a valid ML-DSA-87 signature from the owner's pinned key. A forged ECDSA signature moves nothing.
 - A signature is bound to one chain, one account and one policy version, and a nonce can be used once.
 - If a precompile is missing, reverts or returns malformed data, the action fails.
-- Losing the key is not final when guardians are set. Large transfers wait out a delay the owner can use to cancel.
+- Losing the key is not final when guardians are set.
+- A single call above the timelock threshold waits out a delay the owner can cancel. Several smaller calls are limited only by the daily limit, so set a daily limit as well.
 
 ### 7.2 Threat model
 
@@ -253,7 +262,8 @@ Each exposed balance and approval is listed with a link to fix it. **Migrate** m
 | Quantum attacker holding the user's ECDSA key | Forges classical signatures | Assets sit in the account; no action passes without the ML-DSA-87 check |
 | Relayer or front-runner | Sees and resubmits a signed action | Nonce, deadline and digest binding; resubmission reverts |
 | Replay on another chain or account | Reuses a signature | Chain ID and account address in the digest |
-| Holder of a leaked ML-DSA key | Signs valid actions | Daily limits, allowlist, timelock on large transfers, guardian recovery |
+| Holder of a leaked ML-DSA key | Signs valid actions | Daily limits (the binding control), allowlist, timelock on single large calls, guardian recovery |
+| Script injected into the website | Reads the browser-held key | A Content-Security-Policy allows scripts only from the site itself and network requests only to the three diana endpoints (tested: an inline script and a request to another origin were refused). The key is encrypted at rest and still unlocked in memory while you use it. |
 | Malicious or lost guardian | Tries to take over or stalls | Threshold k, security delay, owner cancel, single-use signatures |
 | Compromised frontend or RPC | Asks for a bad signature | The app shows the decoded action and recomputes the digest before signing; the contracts hold the real limits |
 
@@ -261,9 +271,10 @@ Each exposed balance and approval is listed with a link to fix it. **Migrate** m
 
 - The precompiles are correct, and the chain enforces hybrid signatures as documented (`hybrid_signature_mode: required`, `allow_classical_fallback: false` in the chain's PQC parameters).
 - Lifeboat runs on the QoreChain testnet. The precompiles are not live on mainnet.
-- QoreScan is an inventory aid. The QCAI audit is an AI-assisted review, and its results are recorded in `docs/AUDIT.md` once the runs are complete. Neither is a formal certification, and Lifeboat has not had a third-party audit.
+- QoreScan is an inventory aid (its result is in `docs/cbom/`). The QCAI audit is an AI-assisted review, and its results are recorded in `docs/AUDIT.md` once the runs are complete. Neither is a formal certification, and Lifeboat has not had a third-party audit.
 - Measured on diana, a PQ-signed action costs about 250,000 to 290,000 gas. A guardian recovery with two signatures cost 504,568.
-- Your key is stored encrypted in your browser. Anyone with your browser profile and passphrase can use it.
+- Your key is stored encrypted in your browser (AES-GCM under a PBKDF2 passphrase key). Anyone with your browser profile and passphrase can use it, and a compromised browser or extension can read it while it is unlocked.
+- Escrow and DAO treasury funds are held by the module contracts. A deal or proposal is only as trustworthy as the parties' PQ keys.
 - Rotating the owner's key in the chain registry without a Lifeboat rotation freezes the account. The funds stay safe but cannot move until a guardian recovery completes.
 
 Full details are in `docs/THREAT_MODEL.md` and `docs/AUDIT.md`.
@@ -299,6 +310,8 @@ cast code 0x980CD7058F612D3E3723Fe1147110359F726dC41 --rpc-url https://evm-testn
 | `LifeboatFactory` v1 | `0x08920DD90B12f57248a94721f03374FF738159AE` |
 | `LifeboatAccount` v2 (timelock, recovery and rotation run) | `0x3643857DA2b831c7712b5f832142d8Cb8Ca8EB95` |
 | `LifeboatAccount` v1 (created from the browser key) | `0xdDe510c6b2A656C2c8aFa95eFb6a904daBe0E5d7` |
+| `PQEscrow` | `0x0843485a3fb82ec3f2a5c5bd3dd295ce85560f91` |
+| `PQDao` | `0x770ab55cc50e1afff1ebc5768d3e181ca5d70867` |
 <!-- live:contracts:end -->
 
 ### Key transactions
@@ -310,6 +323,8 @@ cast code 0x980CD7058F612D3E3723Fe1147110359F726dC41 --rpc-url https://evm-testn
 | PQ-signed `setLimit` (278,331 gas) | `0xd4f0cf012f1b6860ea8430663f8643bbc866e599fb2921d461ee9fbac26e4078` |
 | Migrate in one hybrid `MsgSend`: score 45 to 85 | `B11E5985405BC5DA83172B9A645DDB23BF1915C3C3DE9D38FAB52E4C1C5F02C1` |
 | Recovery started with 2-of-2 guardian signatures | `0xbcc077a014744c8b472aab6c0edea3f818387233cbac93d83b93b18e297af0c7` |
+| Escrow released by the depositor, beneficiary paid 0.5 QOR | `0xdc3bd2c5e5fe5e424aec27224eecc8245fea85350afed5fff53e5d6cdb9005dd` |
+| DAO proposal executed after two PQ-signed votes | `0xc5bc938a8aab32d39503efd42740c54a67b8ecb38c8680647ca4032ef1dba67e` |
 <!-- live:transactions:end -->
 
 Every address and hash is in `deployments/diana.json`. The site reads its tables from that file.
@@ -318,9 +333,9 @@ Every address and hash is in `deployments/diana.json`. The site reads its tables
 
 ## 9. Testing
 
-- `forge test` runs 75 Foundry tests, including fuzz tests and three invariants: funds leave only through a valid signed action, a nonce is never accepted twice, and spend in one window never exceeds the limit.
+- `forge test` runs 87 Foundry tests, including fuzz tests and three invariants: funds leave only through a valid signed action, a nonce is never accepted twice, and spend in one window never exceeds the limit.
 - Unit tests use a mock of the precompiles (`MockPQC`), because the real ones exist only on diana. The mock is a test helper only.
-- The scripts in `script/` run the real flow against diana: register keys, open EVM windows, deploy, create accounts, deposit, PQ-signed sends, migrate, and the v2 timelock, recovery and rotation (`script/ts/stretch.ts`).
+- The scripts in `script/` run the real flow against diana: register keys, open EVM windows, deploy, create accounts, deposit, PQ-signed sends, migrate, the v2 timelock, recovery and rotation (`script/ts/stretch.ts`), and the escrow and DAO modules (`script/ts/modules.ts`).
 - Run it yourself:
 
 ```bash
@@ -334,7 +349,7 @@ forge test
 ```bash
 git clone --recurse-submodules https://github.com/Im-2/lifeboat-qorechain
 cd lifeboat-qorechain
-forge test                                 # contracts: 75 tests
+forge test                                 # contracts: 87 tests
 cd app && npm install && npm run dev       # frontend on http://localhost:5173
 ```
 
@@ -350,6 +365,7 @@ npm run lb -- record-deploy
 npm run lb -- create deployer 0
 npm run lb -- pqsend deployer demo 1
 npx tsx script/ts/stretch.ts setup
+npx tsx script/ts/modules.ts setup        # then: escrow, dao
 ```
 
 The frontend is a static site with no server and no secrets. The RPC URLs and addresses are in a public config (`app/src/config.ts`, `deployments/diana.json`).

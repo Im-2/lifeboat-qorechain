@@ -6,7 +6,12 @@
     "LifeboatFactoryBlock": "11122249",
     "LifeboatFactoryV1": "0x08920dd90b12f57248a94721f03374ff738159ae",
     "LifeboatFactoryV1Block": "11120806",
-    "StretchAccount": "0x3643857DA2b831c7712b5f832142d8Cb8Ca8EB95"
+    "StretchAccount": "0x3643857DA2b831c7712b5f832142d8Cb8Ca8EB95",
+    "ModuleAccountA": "0xe2C8925b8E7dd1a2bA78885b5964D025f5CB9432",
+    "ModuleAccountB": "0xD13DB252D16c5e0fa5fD06E3F96fa8a4c3555175",
+    "ModuleAccountC": "0xD9614e7F046610bD4845F983B40040a013C5Cd9e",
+    "PQEscrow": "0x0843485a3fb82ec3f2a5c5bd3dd295ce85560f91",
+    "PQDao": "0x770ab55cc50e1afff1ebc5768d3e181ca5d70867"
   },
   "accounts": {
     "deployer": {
@@ -27,7 +32,7 @@
       "lifeboat": "0x8b72A87F1dd3A258e7873878fAB98D4f4f17E90A"
     },
     "browser-demo": {
-      "evm": "0x0d4d4c2a\u00c3\u0192\u00c6\u2019\u00c3\u201a\u00c2\u00a2\u00c3\u0192\u00c2\u00a2\u00c3\u00a2\u00e2\u201a\u00ac\u00c5\u00a1\u00c3\u201a\u00c2\u00ac\u00c3\u0192\u00e2\u20ac\u0161\u00c3\u201a\u00c2\u00a6",
+      "evm": "0x0d4d4c2a\u00c3\u0192\u00c6\u2019\u00c3\u2020\u00e2\u20ac\u2122\u00c3\u0192\u00e2\u20ac\u0161\u00c3\u201a\u00c2\u00a2\u00c3\u0192\u00c6\u2019\u00c3\u201a\u00c2\u00a2\u00c3\u0192\u00c2\u00a2\u00c3\u00a2\u00e2\u20ac\u0161\u00c2\u00ac\u00c3\u2026\u00c2\u00a1\u00c3\u0192\u00e2\u20ac\u0161\u00c3\u201a\u00c2\u00ac\u00c3\u0192\u00c6\u2019\u00c3\u00a2\u00e2\u201a\u00ac\u00c5\u00a1\u00c3\u0192\u00e2\u20ac\u0161\u00c3\u201a\u00c2\u00a6",
       "qor": "qor1p59py8tl6eqqyzjwxktdxaeqkkynf68de2r5cz",
       "role": "Lifeboat key generated in the browser (Account screen end-to-end test)",
       "lifeboat": "0xdDe510c6b2A656C2c8aFa95eFb6a904daBe0E5d7"
@@ -300,6 +305,150 @@
       "hash": "0x6c5d373286879639b39cc3f31ebeaecc9fe024cc272149cb4c2331fd541f46d1",
       "gasUsed": "260748",
       "at": "2026-12-02T02:53:44.034510Z"
+    },
+    {
+      "label": "open EVM window (relayer, allowedTargets x1)",
+      "lane": "native",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "50B7E2B122DDCC55D2BA37C5E0D446C3655C067E2843F857911B4647BC4244C0",
+      "at": "2026-12-02T08:51:48.528Z"
+    },
+    {
+      "label": "modules: create v2 Lifeboat account A for deployer",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0xf3e3d6dec2018f22389be7de708b722ca51a185c86c2121f53cde9c249241135",
+      "gasUsed": "3197613",
+      "at": "2026-12-02T08:52:00.664Z"
+    },
+    {
+      "label": "modules: create v2 Lifeboat account B for demo",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x8c781b399ce531cc5ee2fcc060b064e9a2858e22d87603cee990f6620dcf481e",
+      "gasUsed": "3217856",
+      "at": "2026-12-02T08:52:02.410Z"
+    },
+    {
+      "label": "modules: create v2 Lifeboat account C for relayer",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x0e7f1c3270f1caf234208ea4a8efa374f54c0237228042d621942754975b5413",
+      "gasUsed": "3217868",
+      "at": "2026-12-02T08:52:05.498Z"
+    },
+    {
+      "label": "open EVM window (deployer, unscoped, for module deploys)",
+      "lane": "native",
+      "from": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas",
+      "hash": "29B3912EE29E5DE80B2A3BCC55F3BC2A038F32080B872CECC263A88AFE9F2076",
+      "at": "2026-12-02T08:52:10.314Z"
+    },
+    {
+      "label": "deploy PQEscrow",
+      "lane": "evm",
+      "from": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas",
+      "hash": "0xc08a825b5122b5c3f53d56b087c37e3229a9873fad273f4d5ec95357a0430072",
+      "gasUsed": "3000000",
+      "at": "2026-12-02T08:52:22.777Z"
+    },
+    {
+      "label": "deploy PQDao",
+      "lane": "evm",
+      "from": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas",
+      "hash": "0x71f6b7d8afa9113a42f4989b6c4e1df3752086186b51e3899545eac2114bd840",
+      "gasUsed": "3000000",
+      "at": "2026-12-02T08:52:24.325Z"
+    },
+    {
+      "label": "modules: fund account A with 1.5 QOR",
+      "lane": "native",
+      "from": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas",
+      "hash": "AEF9B3804F095D5C75F22C18B107E517298609EE2C289A8A4217623BFA309DD9",
+      "at": "2026-12-02T08:52:28.913Z"
+    },
+    {
+      "label": "modules: fund account B with 1.5 QOR",
+      "lane": "native",
+      "from": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas",
+      "hash": "B843F074B2329455262D93EA218603C715D8A174E25F00D2A53554BB245D4DF0",
+      "at": "2026-12-02T08:52:40.433Z"
+    },
+    {
+      "label": "modules: fund account C with 1.5 QOR",
+      "lane": "native",
+      "from": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas",
+      "hash": "BE065859D4D57057A2CAFCD005FD9A9B858E98F47360C069A7E00DCAFE275E94",
+      "at": "2026-12-02T08:52:52.197Z"
+    },
+    {
+      "label": "modules: fund the PQDao treasury with 1 QOR",
+      "lane": "native",
+      "from": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas",
+      "hash": "9CBC062D69A4F1374F6488132941FA1AE206B0CA452DC8BDBB4F28BB4EF845BA",
+      "at": "2026-12-02T08:53:04.146Z"
+    },
+    {
+      "label": "open EVM window (relayer, allowedTargets x4)",
+      "lane": "native",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "ED17C51E20D97A3F6E1C22D909BE330F0D92B69A954C37A1C788D0A05AA3F409",
+      "at": "2026-12-02T08:53:16.268Z"
+    },
+    {
+      "label": "escrow: PQ-signed create (A deposits 0.5 QOR for B, arbitrator C)",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x5b4abcff6a794ed0aa2e274c765a72706b9154467808c1bd6e267cb020533b31",
+      "gasUsed": "397468",
+      "at": "2026-12-02T08:53:30.138Z"
+    },
+    {
+      "label": "escrow: PQ-signed release by A",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0xdc3bd2c5e5fe5e424aec27224eecc8245fea85350afed5fff53e5d6cdb9005dd",
+      "gasUsed": "266448",
+      "at": "2026-12-02T08:53:35.126Z"
+    },
+    {
+      "label": "open EVM window (relayer, allowedTargets x4)",
+      "lane": "native",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "9E97A6BE23F200466C104861C3482AD37E3AFD3F506F3C77DA03971E0874C29D",
+      "at": "2026-12-02T08:53:50.844Z"
+    },
+    {
+      "label": "dao: PQ-signed propose (pay 0.2 QOR to deployer)",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0xbe27b7ecb63cc108d9bb02629c87577df875acc55ca47fd2b43c2174d6dbf569",
+      "gasUsed": "340187",
+      "at": "2026-12-02T08:54:03.742Z"
+    },
+    {
+      "label": "dao: PQ-signed vote YES by member A",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x38524a77860fece286ce39db5316100fc013f25eb0346128c8db8cca56697aaa",
+      "gasUsed": "274628",
+      "at": "2026-12-02T08:54:06.384Z"
+    },
+    {
+      "label": "dao: PQ-signed vote YES by member B",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x52cdec73a0a58c9182017af0ec2e4811225c6efe95b9bb4376260c265509328c",
+      "gasUsed": "291380",
+      "at": "2026-12-02T08:54:11.146Z"
+    },
+    {
+      "label": "dao: execute the passed proposal (anyone may call)",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0xc5bc938a8aab32d39503efd42740c54a67b8ecb38c8680647ca4032ef1dba67e",
+      "gasUsed": "47923",
+      "at": "2026-12-02T08:55:10.390Z"
     }
   ],
   "superseded": [
@@ -394,6 +543,54 @@
       "hash": "0x743bfb6e1b90f7d65e026fb17eeaf3a700f9a4ed19d7094d603e7a0b600dc752",
       "gasUsed": "252382",
       "lane": "evm"
+    },
+    {
+      "what": "Escrow: PQ-signed create, 0.5 QOR for B with arbitrator C",
+      "hash": "0x5b4abcff6a794ed0aa2e274c765a72706b9154467808c1bd6e267cb020533b31",
+      "gasUsed": "397468",
+      "lane": "evm"
+    },
+    {
+      "what": "Escrow: PQ-signed release by A, B is paid",
+      "hash": "0xdc3bd2c5e5fe5e424aec27224eecc8245fea85350afed5fff53e5d6cdb9005dd",
+      "gasUsed": "266448",
+      "lane": "evm"
+    },
+    {
+      "what": "DAO: PQ-signed proposal to pay 0.2 QOR",
+      "hash": "0xbe27b7ecb63cc108d9bb02629c87577df875acc55ca47fd2b43c2174d6dbf569",
+      "gasUsed": "340187",
+      "lane": "evm"
+    },
+    {
+      "what": "DAO: PQ-signed YES vote by member A",
+      "hash": "0x38524a77860fece286ce39db5316100fc013f25eb0346128c8db8cca56697aaa",
+      "gasUsed": "274628",
+      "lane": "evm"
+    },
+    {
+      "what": "DAO: PQ-signed YES vote by member B",
+      "hash": "0x52cdec73a0a58c9182017af0ec2e4811225c6efe95b9bb4376260c265509328c",
+      "gasUsed": "291380",
+      "lane": "evm"
+    },
+    {
+      "what": "DAO: passed proposal executed by anyone",
+      "hash": "0xc5bc938a8aab32d39503efd42740c54a67b8ecb38c8680647ca4032ef1dba67e",
+      "gasUsed": "47923",
+      "lane": "evm"
+    },
+    {
+      "what": "Deploy PQEscrow",
+      "hash": "0xc08a825b5122b5c3f53d56b087c37e3229a9873fad273f4d5ec95357a0430072",
+      "gasUsed": "3000000",
+      "lane": "evm"
+    },
+    {
+      "what": "Deploy PQDao",
+      "hash": "0x71f6b7d8afa9113a42f4989b6c4e1df3752086186b51e3899545eac2114bd840",
+      "gasUsed": "3000000",
+      "lane": "evm"
     }
   ],
   "contractsTable": [
@@ -420,6 +617,26 @@
     {
       "name": "LifeboatAccount v1 (created from the browser key)",
       "address": "0xdDe510c6b2A656C2c8aFa95eFb6a904daBe0E5d7"
+    },
+    {
+      "name": "PQEscrow (module: two-party escrow between Lifeboat accounts)",
+      "address": "0x0843485a3fb82ec3f2a5c5bd3dd295ce85560f91"
+    },
+    {
+      "name": "PQDao (module: treasury voted by Lifeboat accounts, quorum 2 of 3, 60 s vote)",
+      "address": "0x770ab55cc50e1afff1ebc5768d3e181ca5d70867"
+    },
+    {
+      "name": "Module account A (deployer key): escrow depositor, DAO member",
+      "address": "0xe2C8925b8E7dd1a2bA78885b5964D025f5CB9432"
+    },
+    {
+      "name": "Module account B (demo key): escrow beneficiary, DAO member",
+      "address": "0xD13DB252D16c5e0fa5fD06E3F96fa8a4c3555175"
+    },
+    {
+      "name": "Module account C (relayer key): escrow arbitrator, DAO member",
+      "address": "0xD9614e7F046610bD4845F983B40040a013C5Cd9e"
     }
   ]
 }

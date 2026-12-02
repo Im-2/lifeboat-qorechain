@@ -14,20 +14,28 @@ A large quantum computer breaks secp256k1. Anyone who recovers an ECDSA key can 
 
 | | Address |
 |---|---|
-| `LifeboatFactory` | [`0x08920DD90B12f57248a94721f03374FF738159AE`](https://explore.qore.network/address/0x08920DD90B12f57248a94721f03374FF738159AE) |
-| `pqcVerify` / `pqcKeyStatus` precompiles | `0x…0a01` / `0x…0a02` (both appear in full in the factory's and accounts' runtime code) |
-| Account owned by `deployer` | `0x59D480209ffD1c4B599ECCBa0C4CC29906d4135D` |
-| Account owned by `demo` (scanner demo) | `0x8b72A87F1dd3A258e7873878fAB98D4f4f17E90A` |
-| Account created from the browser key | `0xdDe510c6b2A656C2c8aFa95eFb6a904daBe0E5d7` |
+| `LifeboatFactory` v2 (rotation, guardians, timelock) | [`0x980CD7058F612D3E3723Fe1147110359F726dC41`](https://dashboard.qorechain.io/explorer/address/0x980CD7058F612D3E3723Fe1147110359F726dC41) |
+| `LifeboatFactory` v1 | [`0x08920DD90B12f57248a94721f03374FF738159AE`](https://dashboard.qorechain.io/explorer/address/0x08920DD90B12f57248a94721f03374FF738159AE) |
+| `pqcVerify` / `pqcKeyStatus` precompiles | `0x…0a01` / `0x…0a02` (both appear in full in the factories' and accounts' runtime code) |
+| v2 account where timelock, recovery and rotation ran | `0x3643857DA2b831c7712b5f832142d8Cb8Ca8EB95` |
+| `PQEscrow` module | `0x0843485a3fb82ec3f2a5c5bd3dd295ce85560f91` |
+| `PQDao` module | `0x770ab55cc50e1afff1ebc5768d3e181ca5d70867` |
+| v1 accounts: deployer, demo (scanner demo), and one created from the browser key | `0x59D480209ffD1c4B599ECCBa0C4CC29906d4135D`, `0x8b72A87F1dd3A258e7873878fAB98D4f4f17E90A`, `0xdDe510c6b2A656C2c8aFa95eFb6a904daBe0E5d7` |
 
-Every transaction is listed with its measured gas in [`deployments/diana.json`](deployments/diana.json). Highlights:
+Every transaction is listed with its measured gas in [`deployments/diana.json`](deployments/diana.json), and the [docs page](https://lifeboat-qorechain.vercel.app/docs) links each address and hash to the explorer. Highlights:
 
 | Transaction | Hash | Gas |
 |---|---|---|
-| PQ-signed withdraw (`executeBatch`, ML-DSA-87 verified by `pqcVerify`) | [`0x5db1f4f9…0ba8`](https://explore.qore.network/tx/0x5db1f4f93aeb37fae9974b98fe46ddf18ebc0834a5291f16d1e75d35d2d20ba8) | 260,532 |
-| PQ-signed policy change (`setLimit`) | [`0xd4f0cf01…4e078`](https://explore.qore.network/tx/0xd4f0cf012f1b6860ea8430663f8643bbc866e599fb2921d461ee9fbac26e4078) | 278,331 |
+| PQ-signed withdraw (`executeBatch`, ML-DSA-87 verified by `pqcVerify`) | [`0x5db1f4f9…0ba8`](https://dashboard.qorechain.io/explorer/tx/0x5db1f4f93aeb37fae9974b98fe46ddf18ebc0834a5291f16d1e75d35d2d20ba8) | 260,532 |
+| PQ-signed send of 0.5 QOR, signed in the browser | [`0x6c5d3732…46d1`](https://dashboard.qorechain.io/explorer/tx/0x6c5d373286879639b39cc3f31ebeaecc9fe024cc272149cb4c2331fd541f46d1) | 260,748 |
+| PQ-signed policy change (`setLimit`) | [`0xd4f0cf01…4e078`](https://dashboard.qorechain.io/explorer/tx/0xd4f0cf012f1b6860ea8430663f8643bbc866e599fb2921d461ee9fbac26e4078) | 278,331 |
 | Forged ML-DSA signature from an attacker holding the ECDSA key | simulated, refused with `BadSignature` | — |
 | One-transaction migrate (scanner score 45 → 85 at the time; a live scan now reads 78 after later tests sent it 2 QOR) | `B11E5985…02C1` (native, hybrid-signed) | — |
+| Timelock: a 2 QOR send is refused, queued with a PQ signature, executed after the delay | [`0x2e4d101f…`](https://dashboard.qorechain.io/explorer/tx/0x2e4d101f2e06ffe9162d794749fb798e809de737492c996e5306f4d9d6dc6ec5), [`0x5c1ad660…`](https://dashboard.qorechain.io/explorer/tx/0x5c1ad660827776e33cd0a331db1098205091786cf6286995004106555edb3eb2) | 291,132, 45,584 |
+| Guardian recovery with 2-of-2 PQ signatures, then finalised | [`0xbcc077a0…`](https://dashboard.qorechain.io/explorer/tx/0xbcc077a014744c8b472aab6c0edea3f818387233cbac93d83b93b18e297af0c7), [`0x02eab586…`](https://dashboard.qorechain.io/explorer/tx/0x02eab586f052c8ac421b764480f0978b310596516f71f85894522c648aef010d) | 504,568, 53,714 |
+| Key rotation accepted by the new key, then finalised | [`0x69a8f2af…`](https://dashboard.qorechain.io/explorer/tx/0x69a8f2af069a45ab3ff3b86822e3bb3a9f9caf839431e655be9e1bfeda546cb3), [`0x41019458…`](https://dashboard.qorechain.io/explorer/tx/0x41019458fb3fd66232b908811bc6c20f8591595536a47797d6dcaa37d93973ca) | 243,304, 48,328 |
+| Escrow released by the depositor, the beneficiary was paid 0.5 QOR | [`0xdc3bd2c5…`](https://dashboard.qorechain.io/explorer/tx/0xdc3bd2c5e5fe5e424aec27224eecc8245fea85350afed5fff53e5d6cdb9005dd) | 266,448 |
+| DAO proposal executed after two PQ-signed votes | [`0xc5bc938a…`](https://dashboard.qorechain.io/explorer/tx/0xc5bc938a8aab32d39503efd42740c54a67b8ecb38c8680647ca4032ef1dba67e) | 47,923 |
 
 ## How it works
 
@@ -49,7 +57,9 @@ browser (ML-DSA-87 key) --signs digest--> any relayer --executeBatch--> Lifeboat
   6. Executes the calls under a reentrancy guard.
 
   Anyone may relay. There is no admin, no `ecrecover` and no `tx.origin`. Policy changes are PQ-signed self-calls that bump `policyVersion`, which invalidates older signatures.
-- **`LifeboatFactory`** creates accounts with CREATE2 and offers `predict` and `accountOf`.
+- **`LifeboatFactory`** creates accounts with CREATE2 and offers `predict`, `accountOf` and `isLifeboat`.
+- **Safety depth (v2 accounts).** Two-key rotation (old and new key, then a delay), k-of-n guardian recovery (a delay and an owner cancel), and a timelock queue for large single calls. All three ran on diana and have tests for every reject.
+- **Modules.** `PQEscrow` and `PQDao` accept calls only from Lifeboat accounts, so each escrow or vote action needs that owner's ML-DSA-87 signature. Both ran on diana.
 - **EVM windows.** Every EVM transaction on QoreChain needs a window opened by a hybrid-signed native message. Lifeboat scopes relayer windows with `allowedTargets` to the factory and the account. We verified on diana that calls to any other address are refused.
 
 ## The app
@@ -69,7 +79,7 @@ It talks to the public diana endpoints directly; they send CORS headers.
 | Account | Generates the **Lifeboat key** in the browser: a BIP-39 phrase giving secp256k1 + ML-DSA-87, sealed with AES-GCM under a passphrase. From there it registers the key, opens a scoped window, creates the account, deposits from QoreX, and sends with an ML-DSA-87 signature over a reviewed digest. |
 | Migrate | One hybrid-signed QoreX `MsgSend` sweeps exposed QOR and test tokens into the account. Revokes open approvals. |
 | Inspector | For any transaction it shows the classical signature, the PQ signature and the chain's verdict. For Lifeboat actions it recomputes the digest and **re-runs `pqcVerify` live**. |
-| Docs / Recovery | How it works, how to verify, limits. Rotation and guardians are marked as not deployed. |
+| Docs / Recovery | How it works, how to verify, limits. Recovery manages guardians, the security delay, the timelock and key rotation. |
 
 QoreX does not offer arbitrary ML-DSA signing yet (`signArbitrary` is refused). So Lifeboat keeps its own browser-held PQ key, and QoreX funds it and migrates assets to it.
 
@@ -78,7 +88,7 @@ QoreX does not offer arbitrary ML-DSA signing yet (`signArbitrary` is refused). 
 ```sh
 # contracts
 git clone --recurse-submodules https://github.com/Im-2/lifeboat-qorechain && cd lifeboat-qorechain
-forge test                       # 52 tests: unit, fuzz, invariant (with MockPQC)
+forge test                       # 87 tests: unit, fuzz, invariant (with MockPQC)
 
 # app
 cd app && npm install && npm run dev     # http://localhost:5173
@@ -113,7 +123,7 @@ Or open the Inspector with `#/inspector?tx=0x5db1f4f93aeb37fae9974b98fe46ddf18eb
 
 ## Tests
 
-- `forge test` runs 52 tests. They cover the happy path, replay, wrong chain, wrong account, expiry, other key, unregistered/unproven/rotated keys, every fail-closed path of both precompiles, limits and window reset, allowlist, `policyVersion` invalidation, reentrancy through a malicious receiver and a malicious ERC-20, and digest and limit fuzzing.
+- `forge test` runs 87 tests. They cover the happy path, the v2 timelock, rotation and guardian recovery (with every reject), the escrow and DAO modules, replay, wrong chain, wrong account, expiry, other key, unregistered/unproven/rotated keys, every fail-closed path of both precompiles, limits and window reset, allowlist, `policyVersion` invalidation, reentrancy through a malicious receiver and a malicious ERC-20, and digest and limit fuzzing.
 - There are three invariants: funds leave only with a valid PQ signature, a nonce is never accepted twice, and window spend never exceeds the limit.
 - **Unit tests use `MockPQC`, which is a mock.** It is etched at the precompile addresses. Real ML-DSA-87 verification is exercised only on diana, by the scripts and the app.
 
@@ -126,7 +136,7 @@ Or open the Inspector with `#/inspector?tx=0x5db1f4f93aeb37fae9974b98fe46ddf18eb
 ## Limitations
 
 - Testnet only. It assumes the precompiles are correct and that the chain enforces hybrid signatures as documented.
-- Daily limits slow a thief holding the PQ key; they do not stop one. Key rotation and guardian recovery are not deployed yet. Rotating the owner's key in the chain registry freezes the account; funds are safe but stuck.
+- Daily limits slow a thief holding the PQ key; they do not stop one. The timelock applies per call, so set a daily limit too. Rotating the owner's key in the chain registry without a Lifeboat rotation freezes the account; funds are safe but stuck until a guardian recovery.
 - The scanner reads approvals from the last 3 days only, because diana caps log queries at 10,000 blocks. Token prices do not exist on testnet, so each asset counts equally.
 - Migrating fUSD/fETH/fBTC through their `erc20:` bank denoms is implemented but not yet exercised on chain.
 

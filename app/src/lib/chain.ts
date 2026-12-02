@@ -1,0 +1,136 @@
+/** Read-only chain access for the static app: EVM JSON-RPC only (CORS-enabled), no backend. */
+import { createPublicClient, http, parseAbi, parseAbiItem, type Hex, type Log } from "viem";
+import { diana, EVM_RPC, FACTORY, FACTORY_FROM_BLOCK, PQC_KEY_STATUS } from "../config";
+
+export const pub = createPublicClient({ chain: diana, transport: http(EVM_RPC, { retryCount: 3, batch: true }) });
+
+export const KEY_STATUS_ABI = parseAbi([
+  "function pqcKeyStatus(address account) view returns (bool registered, uint8 algorithmId, bytes pubkey, bool possessionProven)",
+]);
+export const ACCOUNT_CREATED = parseAbiItem(
+  "event AccountCreated(address indexed owner, address indexed account, bytes32 salt, bytes32 keyHash)",
+);
+export const ACTION_EXECUTED = parseAbiItem(
+  "event ActionExecuted(bytes32 indexed digest, address indexed target, uint256 value, uint256 nonce)",
+);
+
+export interface KeyStatus {
+  registered: boolean;
+  algorithmId: number;
+  pubkeyBytes: number;
+  proven: boolean;
+}
+
+/** Reads `pqcKeyStatus` from the precompile at 0x..0a02 (diana only). */
+export async function keyStatus(addr: Hex): Promise<KeyStatus> {
+  const [registered, algorithmId, pubkey, proven] = await pub.readContract({
+    address: PQC_KEY_STATUS,
+    abi: KEY_STATUS_ABI,
+    functionName: "pqcKeyStatus",
+    args: [addr],
+  });
+  return { registered, algorithmId, pubkeyBytes: (pubkey.length - 2) / 2, proven };
+}
+
+/** eth_getLogs over a long range, in chunks that shrink if the node refuses a range. */
+export async function scanLogs<T extends Log>(
+  fetchRange: (from: bigint, to: bigint) => Promise<T[]>,
+  fromBlock: bigint,
+): Promise<T[]> {
+  const latest = await pub.getBlockNumber();
+  const out: T[] = [];
+  let step = 50_000n;
+  let from = fromBlock;
+  while (from <= latest) {
+    const to = from + step - 1n > latest ? latest : from + step - 1n;
+    try {
+      out.push(...(await fetchRange(from, to)));
+      from = to + 1n;
+    } catch (e) {
+      if (step <= 1_000n) throw e;
+      step /= 5n;
+    }
+  }
+  return out;
+}
+
+export interface CreatedAccount {
+  owner: Hex;
+  account: Hex;
+  block: bigint;
+  tx: Hex;
+}
+
+export async function createdAccounts(): Promise<CreatedAccount[]> {
+  if (!FACTORY) return [];
+  const logs = await scanLogs(
+    (fromBlock, toBlock) => pub.getLogs({ address: FACTORY!, event: ACCOUNT_CREATED, fromBlock, toBlock }),
+    FACTORY_FROM_BLOCK,
+  );
+  return logs.map((l) => ({
+    owner: l.args.owner as Hex,
+    account: l.args.account as Hex,
+    block: l.blockNumber!,
+    tx: l.transactionHash!,
+  }));
+}
+
+export async function actionLogs(accounts: Hex[]) {
+  if (!accounts.length) return [];
+  return scanLogs(
+    (fromBlock, toBlock) => pub.getLogs({ address: accounts, event: ACTION_EXECUTED, fromBlock, toBlock }),
+    FACTORY_FROM_BLOCK,
+  );
+}
+
+export interface Stats {
+  accounts: number | null;
+  actions: number | null;
+  actionCalls: number | null;
+  keys: number | null;
+  owners: number | null;
+  valueWei: bigint | null;
+}
+
+/** Every number on the home page, read live. A failed read stays null and renders as "—". */
+export async function readStats(): Promise<Stats> {
+  const s: Stats = { accounts: null, actions: null, actionCalls: null, keys: null, owners: null, valueWei: null };
+  if (!FACTORY) return s;
+  let created: CreatedAccount[];
+  try {
+    created = await createdAccounts();
+    s.accounts = created.length;
+  } catch {
+    return s;
+  }
+  const accounts = created.map((c) => c.account);
+  const owners = [...new Set(created.map((c) => c.owner.toLowerCase() as Hex))];
+  await Promise.all([
+    actionLogs(accounts)
+      .then((logs) => {
+        s.actionCalls = logs.length;
+        s.actions = new Set(logs.map((l) => `${l.address}:${l.args.nonce}`)).size;
+      })
+      .catch(() => undefined),
+    Promise.all(owners.map((o) => keyStatus(o)))
+      .then((ks) => {
+        s.owners = owners.length;
+        s.keys = ks.filter((k) => k.registered && k.proven).length;
+      })
+      .catch(() => undefined),
+    Promise.all(accounts.map((a) => pub.getBalance({ address: a })))
+      .then((b) => {
+        s.valueWei = b.reduce((x, y) => x + y, 0n);
+      })
+      .catch(() => undefined),
+  ]);
+  return s;
+}
+
+export async function blockHeight(): Promise<bigint | null> {
+  try {
+    return await pub.getBlockNumber();
+  } catch {
+    return null;
+  }
+}

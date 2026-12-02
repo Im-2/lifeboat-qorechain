@@ -8,7 +8,8 @@
   "scripts": {
     "test": "forge test",
     "lb": "tsx script/ts/lb.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "abi": "tsx script/ts/export-abi.ts"
   },
   "dependencies": {
     "@cosmjs/stargate": "^0.39.0",

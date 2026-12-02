@@ -79,7 +79,7 @@ The source for this section is `workshop-2/01-qday-vault/scripts/window.ts:150-1
 - Rotating, migrating or re-registering the PQC key **closes** the window.
 - Status: `evmWindowStatus({ rest, address })` from `@qorechain/evm`. It returns remaining blocks, txs and value.
 - QoreX 1.2.5 can open windows manually. They default to QOR transfers only (`workshop-4/03-qorex-developer-mode/README.md:79`).
-- Whether diana runs v3.2.3 or later (needed for `allowedTargets`) is **unverified**. The node REST `node_info` did not report a version. We will find out when a window with `allowedTargets` is first opened.
+- **`allowedTargets` works on diana (verified 2026-12-02).** The relayer opened a window with `allowedTargets = [factory, deployer's Lifeboat account]` (native tx `5F5F0BA0…0832`). A 0.001 QOR transfer from the relayer to an address outside the list was refused with "Missing or invalid parameters" and did not use a window slot. Calls to the factory and the account went through. No fallback to `nativeOnly` is needed.
 - Plan for Lifeboat: deploy through an untargeted window, then do normal use through `allowedTargets = [factory, account, test tokens]`.
 
 ## 3. QCAI two-stage audit
@@ -123,6 +123,25 @@ Source: `workshop-2/01-qday-vault/scripts/window.ts:136-148` and the README's Pa
 - Block time is about **1.46 s** (46,595 blocks in 68,115 s, measured). So 10k blocks is about 4 h, and the scanner's approval scan covers the last 3 days.
 - EVM JSON-RPC, REST and Comet RPC all send `Access-Control-Allow-Origin: *`, so the frontend needs no proxy or backend.
 - QoreX's `signArbitrary` is refused in current builds (`@qorechain/qorex-types` 0.1.0), so QoreX cannot sign a Lifeboat digest with its ML-DSA-87 key. The Lifeboat owner key is therefore generated and used in the browser, as the spec requires.
+
+## Measured on diana (real transactions, `deployments/diana.json`)
+
+| Operation | Lane | Gas used | Fee |
+|---|---|---|---|
+| Register ML-DSA-87 key (classical) | native | — | 0.1 QOR fixed fee |
+| Open EVM window (hybrid) | native | — | 0.1 QOR |
+| QOR transfer (hybrid) | native | — | 0.1 QOR |
+| Deploy `LifeboatFactory` | EVM | 2,267,218 | ~0.45 QOR at 200 gwei |
+| `createAccount` (reads `pqcKeyStatus`, pins key hash) | EVM | 1,720,485 | ~0.34 QOR |
+| Deposit QOR into account | EVM | 22,491 | ~0.005 QOR |
+| **PQ-signed withdraw** (`executeBatch`: `pqcKeyStatus` + `pqcVerify` + transfer) | EVM | **260,532** | ~0.05 QOR |
+| PQ-signed `setLimit` (self-call, bumps `policyVersion`) | EVM | 278,331 | ~0.06 QOR |
+
+A complete PQ-verified action costs about 260k gas, below the ~312k `eth_estimateGas` figure in section 1, which counted the 2,592-byte key as calldata. A DAO vote batch of 10 is realistic (about 2.6M gas).
+
+**Runtime code.** The compiler inlines the precompile constants as `PUSH2 0x0a01` / `0x0a02`. The full 20-byte addresses therefore did not appear in the first factory's runtime code (`0x90a1EDC7…9b35`, superseded). The factory and every account now also hold them as immutables (`pqcVerifyPrecompile`, `pqcKeyStatusPrecompile`), and the account calls through those immutables. `eth_getCode` on the factory `0x08920DD9…59AE` contains both `…0a01` and `…0a02` as full addresses (verified).
+
+**Faucet budget.** One claim of 100 QOR (2026-12-02, user's sign-in) went to the deployer, which then sent 30 QOR to the relayer and 15 QOR to the demo account. The next claim opens 24 hours later.
 
 ## Endpoints
 

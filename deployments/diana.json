@@ -1,12 +1,16 @@
 {
   "network": "qorechain-diana",
   "evmChainId": 9800,
-  "contracts": {},
+  "contracts": {
+    "LifeboatFactory": "0x08920dd90b12f57248a94721f03374ff738159ae",
+    "LifeboatFactoryBlock": "11120806"
+  },
   "accounts": {
     "deployer": {
       "role": "deployer",
       "evm": "0xcEB3F611Fee4db32BA50b8a7009791c7bd68161d",
-      "qor": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas"
+      "qor": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas",
+      "lifeboat": "0x59D480209ffD1c4B599ECCBa0C4CC29906d4135D"
     },
     "relayer": {
       "role": "relayer",
@@ -20,5 +24,110 @@
     }
   },
   "tokens": {},
-  "txs": []
+  "txs": [
+    {
+      "label": "register ML-DSA-87 key (deployer)",
+      "lane": "native",
+      "from": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas",
+      "hash": "423B09AF0632AA8CCED805648240926854DA0ADD5D986B1537D485FCAE494BF3",
+      "at": "2026-12-02T01:59:26.709Z"
+    },
+    {
+      "label": "fund relayer with 30 QOR",
+      "lane": "native",
+      "from": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas",
+      "hash": "566C665759B471AE8BC6356F542E0A9580ACB49FD3988C9D8F83FCFF951ABC12",
+      "at": "2026-12-02T01:59:48.415Z"
+    },
+    {
+      "label": "fund demo with 15 QOR",
+      "lane": "native",
+      "from": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas",
+      "hash": "80A46BDE4EAC117909D35BE94DEF80FCBD76EBF4657C06F8B18E1092BD3A5CFC",
+      "at": "2026-12-02T02:00:04.660Z"
+    },
+    {
+      "label": "register ML-DSA-87 key (relayer)",
+      "lane": "native",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "96759A49B60B434704E6F48AF648A7C671F403A60B72889E7BF7B7CCEA9FF6F9",
+      "at": "2026-12-02T02:00:24.400Z"
+    },
+    {
+      "label": "register ML-DSA-87 key (demo)",
+      "lane": "native",
+      "from": "qor1ggdxgq96rp2lzta50frpskjm2y270gukle3srv",
+      "hash": "C9C8F4D311B06C1A9A1229F10523F1564FECAFCBADA13E1B13113F7CF79E3CFD",
+      "at": "2026-12-02T02:00:40.047Z"
+    },
+    {
+      "label": "open EVM window (deployer)",
+      "lane": "native",
+      "from": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas",
+      "hash": "18E714508ACEB1FED860D66A71C9731324B9EC870A516E2FEA6A80A7C4124E3B",
+      "at": "2026-12-02T02:01:09.659Z"
+    },
+    {
+      "label": "deploy LifeboatFactory",
+      "lane": "evm",
+      "from": "0xceb3f611fee4db32ba50b8a7009791c7bd68161d",
+      "hash": "0x69e4fd2ef9e26d6c6c947fe76d7cb5a24a3121d13f1da5242a179b3d135adb1a",
+      "gasUsed": "2164565",
+      "at": "2026-12-02T02:01:42.679Z"
+    },
+    {
+      "label": "deploy LifeboatFactory",
+      "lane": "evm",
+      "from": "0xceb3f611fee4db32ba50b8a7009791c7bd68161d",
+      "hash": "0x14539519ed8c6bd616ff8ab9c1542b7c54642c8c4a0cd0486df0a87eb1b49547",
+      "gasUsed": "2267218",
+      "at": "2026-12-02T02:03:09.428Z"
+    },
+    {
+      "label": "open EVM window (relayer, allowedTargets)",
+      "lane": "native",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "5F5F0BA0F9E200A6872C64E976689E33025577321B2DEE6F0CD8DE5BD0640832",
+      "at": "2026-12-02T02:03:32.168Z"
+    },
+    {
+      "label": "create Lifeboat account for deployer",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0xf33602deceb56e1f55aecc88d23a9956673cdd6bf39e2350ef7107fbf88a1a1a",
+      "gasUsed": "1720485",
+      "at": "2026-12-02T02:04:14.092Z"
+    },
+    {
+      "label": "deposit 5 QOR into deployer's Lifeboat",
+      "lane": "evm",
+      "from": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas",
+      "hash": "0x832b76183ba987fef0c5a038f893860777673dbc9c1fc1fb0263147e355cdf2e",
+      "gasUsed": "22491",
+      "at": "2026-12-02T02:04:30.433Z"
+    },
+    {
+      "label": "PQ-signed send 1 QOR from deployer's Lifeboat",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x5db1f4f93aeb37fae9974b98fe46ddf18ebc0834a5291f16d1e75d35d2d20ba8",
+      "gasUsed": "260532",
+      "at": "2026-12-02T02:04:44.829Z"
+    },
+    {
+      "label": "PQ-signed setLimit(qor, 3)",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0xd4f0cf012f1b6860ea8430663f8643bbc866e599fb2921d461ee9fbac26e4078",
+      "gasUsed": "278331",
+      "at": "2026-12-02T02:05:13.542Z"
+    }
+  ],
+  "superseded": [
+    {
+      "LifeboatFactory": "0x90a1edc781cb5d72ea42932d0e6a901160ab9b35",
+      "block": "11120745",
+      "reason": "redeployed so the full 0x..0a01/0x..0a02 addresses sit in runtime code as immutables"
+    }
+  ]
 }

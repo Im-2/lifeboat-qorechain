@@ -429,7 +429,7 @@ function AccountPanel({
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState("0.5");
   const [dep, setDep] = useState("2");
-  const [preview, setPreview] = useState<{ calls: { target: Hex; value: bigint; data: Hex }[]; nonce: bigint; deadline: bigint; digest: Hex } | null>(null);
+  const [preview, setPreview] = useState<lbkey.Prepared | null>(null);
 
   function recipient(): Hex {
     const t = to.trim();
@@ -440,10 +440,8 @@ function AccountPanel({
 
   async function prepare() {
     const calls = [{ target: recipient(), value: parseEther(amount || "0"), data: "0x" as Hex }];
-    const nonce = (await pub.readContract({ address: account, abi: accountAbi, functionName: "nonce" })) as bigint;
-    const deadline = BigInt(Math.floor(Date.now() / 1000) + 15 * 60);
-    const digest = (await pub.readContract({ address: account, abi: accountAbi, functionName: "digest", args: [calls, nonce, deadline] })) as Hex;
-    setPreview({ calls, nonce, deadline, digest });
+    // nonce + digest read from the account, and the digest recomputed locally; a mismatch aborts
+    setPreview(await lbkey.prepare(account, calls));
   }
 
   const cap = snap.capQor;
@@ -510,16 +508,14 @@ function AccountPanel({
           <div className="rows">
             <div className="row"><div>Call</div><div className="mono">{formatEther(preview.calls[0].value)} QOR → {preview.calls[0].target}</div><div /></div>
             <div className="row"><div>Nonce · deadline</div><div className="mono">{preview.nonce.toString()} · {new Date(Number(preview.deadline) * 1000).toLocaleTimeString()}</div><div /></div>
-            <div className="row"><div>Digest you sign</div><div className="mono">{preview.digest}</div><div /></div>
+            <div className="row"><div>Digest you sign</div><div><span className="mono">{preview.digest}</span><div className="small" style={{ marginTop: 4 }}><span className="status ok">recomputed in this browser, matches the account</span></div></div><div /></div>
             <div className="row">
               <div>Domain</div>
               <div className="mono small">Lifeboat v1 · chain 9800 · {account}</div>
               <button className="btn btn-primary btn-sm" disabled={busy || !winOk} title={winOk ? "" : "Open an EVM window first (step 3)"} onClick={() => step("Signing with ML-DSA-87 and relaying…", async () => {
-                const sig = lbkey.signDigest(acc, preview.digest);
-                const data = encodeFunctionData({ abi: accountAbi, functionName: "executeBatch", args: [preview.calls, preview.nonce, preview.deadline, sig] });
-                const { hash, receipt } = await lbkey.sendEvm(acc, { to: account, data });
+                const { hash, receipt } = await lbkey.pqExecute(acc, account, preview);
                 setPreview(null);
-                return { msg: `Sent. ${((sig.length - 2) / 2).toLocaleString()}-byte ML-DSA-87 signature verified on chain, ${receipt.gasUsed.toLocaleString()} gas.`, hash };
+                return { msg: `Sent. 4,627-byte ML-DSA-87 signature verified on chain, ${receipt.gasUsed.toLocaleString()} gas.`, hash };
               })}>Sign and send</button>
             </div>
           </div>

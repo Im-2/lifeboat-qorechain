@@ -21,7 +21,7 @@ import {
   type UnifiedAccount,
 } from "@qorechain/sdk";
 import { evmWindowCost, evmWindowStatus } from "@qorechain/evm";
-import { createWalletClient, http, toHex, type Hex } from "viem";
+import { createWalletClient, encodeFunctionData, hashTypedData, http, toHex, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { COMET_RPC, diana, EVM_RPC, NETWORK, REST } from "../config";
 import { pub } from "./chain";
@@ -165,4 +165,92 @@ export async function sendEvm(acc: UnifiedAccount, req: { to: Hex; data?: Hex; v
 /** ML-DSA-87 over the account's EIP-712 digest. Runs locally; the secret key never leaves memory. */
 export function signDigest(acc: UnifiedAccount, digest: Hex): Hex {
   return toHex(pqcSign(acc.pqc.secretKey, Uint8Array.from(digest.slice(2).match(/../g)!.map((h) => parseInt(h, 16)))));
+}
+
+// ------------------------------------------------------------------ PQ-signed actions
+
+export interface PqCall {
+  target: Hex;
+  value: bigint;
+  data: Hex;
+}
+
+const ACCOUNT_VIEW = [
+  { type: "function", name: "nonce", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { type: "function", name: "policyVersion", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  {
+    type: "function",
+    name: "digest",
+    stateMutability: "view",
+    inputs: [
+      { name: "calls", type: "tuple[]", components: [{ name: "target", type: "address" }, { name: "value", type: "uint256" }, { name: "data", type: "bytes" }] },
+      { name: "nonce", type: "uint256" },
+      { name: "deadline", type: "uint256" },
+    ],
+    outputs: [{ type: "bytes32" }],
+  },
+  {
+    type: "function",
+    name: "executeBatch",
+    stateMutability: "payable",
+    inputs: [
+      { name: "calls", type: "tuple[]", components: [{ name: "target", type: "address" }, { name: "value", type: "uint256" }, { name: "data", type: "bytes" }] },
+      { name: "nonce", type: "uint256" },
+      { name: "deadline", type: "uint256" },
+      { name: "pqSig", type: "bytes" },
+    ],
+    outputs: [{ type: "bytes[]" }],
+  },
+] as const;
+
+/** The Lifeboat EIP-712 digest, computed here independently of the chain. */
+export function localDigest(account: Hex, calls: PqCall[], nonce: bigint, deadline: bigint, policyVersion: bigint): Hex {
+  return hashTypedData({
+    domain: { name: "Lifeboat", version: "1", chainId: diana.id, verifyingContract: account },
+    types: {
+      Batch: [
+        { name: "calls", type: "Call[]" },
+        { name: "nonce", type: "uint256" },
+        { name: "deadline", type: "uint256" },
+        { name: "policyVersion", type: "uint256" },
+      ],
+      Call: [
+        { name: "target", type: "address" },
+        { name: "value", type: "uint256" },
+        { name: "data", type: "bytes" },
+      ],
+    },
+    primaryType: "Batch",
+    message: { calls, nonce, deadline, policyVersion },
+  });
+}
+
+export interface Prepared {
+  calls: PqCall[];
+  nonce: bigint;
+  deadline: bigint;
+  policyVersion: bigint;
+  digest: Hex;
+}
+
+/** Reads nonce and policy version, recomputes the digest locally and refuses if the chain disagrees. */
+export async function prepare(account: Hex, calls: PqCall[], ttlSeconds = 15 * 60): Promise<Prepared> {
+  const [nonce, policyVersion] = await Promise.all([
+    pub.readContract({ address: account, abi: ACCOUNT_VIEW, functionName: "nonce" }),
+    pub.readContract({ address: account, abi: ACCOUNT_VIEW, functionName: "policyVersion" }),
+  ]);
+  const deadline = BigInt(Math.floor(Date.now() / 1000) + ttlSeconds);
+  const local = localDigest(account, calls, nonce, deadline, policyVersion);
+  const onchain = await pub.readContract({ address: account, abi: ACCOUNT_VIEW, functionName: "digest", args: [calls, nonce, deadline] });
+  if (local.toLowerCase() !== onchain.toLowerCase()) {
+    throw new Error(`Digest mismatch: computed ${local}, the account says ${onchain}. Not signing.`);
+  }
+  return { calls, nonce, deadline, policyVersion, digest: local };
+}
+
+/** Signs a prepared action with ML-DSA-87 and relays it from the key's own address (needs a live window). */
+export async function pqExecute(acc: UnifiedAccount, account: Hex, p: Prepared) {
+  const sig = signDigest(acc, p.digest);
+  const data = encodeFunctionData({ abi: ACCOUNT_VIEW, functionName: "executeBatch", args: [p.calls, p.nonce, p.deadline, sig] });
+  return sendEvm(acc, { to: account, data });
 }

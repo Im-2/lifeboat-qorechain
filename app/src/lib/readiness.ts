@@ -9,10 +9,14 @@
 import { erc20Abi, formatUnits, isAddress, parseAbi, getAddress, type Hex } from "viem";
 import { bech32ToHex } from "@qorechain/sdk";
 import { FACTORY, TOKENS } from "../config";
-import { BLOCK_SECONDS, keyStatus, pub, scanLogs, type KeyStatus } from "./chain";
+import { BLOCK_SECONDS, keyStatus, lifeboatOf as findLifeboat, pub, scanLogs, type KeyStatus } from "./chain";
 
-const FACTORY_ABI = parseAbi(["function accountOf(address owner) view returns (address)"]);
-const ACCOUNT_PROBE_ABI = parseAbi(["function owner() view returns (address)", "function keyHash() view returns (bytes32)"]);
+const ACCOUNT_PROBE_ABI = parseAbi([
+  "function owner() view returns (address)",
+  "function keyHash() view returns (bytes32)",
+  "function guardians() view returns (address[])",
+  "function guardianThreshold() view returns (uint8)",
+]);
 const APPROVAL = parseAbi(["event Approval(address indexed owner, address indexed spender, uint256 value)"])[0];
 
 /** QOR the owner may keep outside for fees without it counting as exposed. */
@@ -62,9 +66,7 @@ export function parseAddress(input: string): Hex {
 }
 
 async function lifeboatOf(owner: Hex): Promise<Hex | null> {
-  if (!FACTORY) return null;
-  const a = await pub.readContract({ address: FACTORY, abi: FACTORY_ABI, functionName: "accountOf", args: [owner] });
-  return /^0x0{40}$/i.test(a) ? null : (a as Hex);
+  return (await findLifeboat(owner))?.account ?? null;
 }
 
 async function asLifeboatAccount(addr: Hex): Promise<Hex | null> {
@@ -195,15 +197,25 @@ export async function scan(input: string, onProgress?: (msg: string) => void): P
     signals.push({ key: "approvals", title: "Open approvals", points: 0, max: 15, level: "off", detail: "Approval logs could not be read." });
   }
 
-  // 4. guardians
-  signals.push({
-    key: "guardians",
-    title: "Guardians",
-    points: 0,
-    max: 15,
-    level: "off",
-    detail: "Guardian recovery is not deployed yet, so no guardians can be configured.",
-  });
+  // 4. guardians (LifeboatAccount v2)
+  let guardianSignal: Signal = { key: "guardians", title: "Guardians", points: 0, max: 15, level: "off", detail: "No Lifeboat account, so no guardians." };
+  if (lifeboat) {
+    try {
+      const [gs, k] = await Promise.all([
+        pub.readContract({ address: lifeboat, abi: ACCOUNT_PROBE_ABI, functionName: "guardians" }),
+        pub.readContract({ address: lifeboat, abi: ACCOUNT_PROBE_ABI, functionName: "guardianThreshold" }),
+      ]);
+      if (k > 0) {
+        guardianSignal = { key: "guardians", title: "Guardians", points: 15, max: 15, level: "ok", detail: `${k} of ${gs.length} guardians, each with a pinned ML-DSA-87 key, can recover the account after the security delay; the owner can cancel.` };
+      } else {
+        guardianSignal = { key: "guardians", title: "Guardians", points: 0, max: 15, level: "bad", detail: "No guardians: if the PQ key is lost, the funds are stuck." };
+        exposures.push({ kind: "key", asset: "Recovery", amount: "no guardians", detail: "Set k-of-n guardians so a lost key is not a lost account.", fix: { label: "Add guardians", href: "#/recovery" } });
+      }
+    } catch {
+      guardianSignal = { key: "guardians", title: "Guardians", points: 0, max: 15, level: "off", detail: "This is a v1 account, which has no guardian recovery. A v2 account adds it." };
+    }
+  }
+  signals.push(guardianSignal);
 
   const score = signals.reduce((a, s) => a + s.points, 0);
   return { input, address, scannedAccount, lifeboat, key, score, signals, exposures, assets, scannedBlocks };

@@ -1,6 +1,8 @@
 /** Read-only chain access for the static app: EVM JSON-RPC only (CORS-enabled), no backend. */
 import { createPublicClient, http, parseAbi, parseAbiItem, type Hex, type Log } from "viem";
-import { diana, EVM_RPC, FACTORY, FACTORY_FROM_BLOCK, PQC_KEY_STATUS } from "../config";
+import { diana, EVM_RPC, FACTORIES, FACTORY, PQC_KEY_STATUS } from "../config";
+
+const earliest = () => FACTORIES.reduce((m, f) => (f.fromBlock < m ? f.fromBlock : m), FACTORIES[0]?.fromBlock ?? 0n);
 
 export const pub = createPublicClient({ chain: diana, transport: http(EVM_RPC, { retryCount: 3 }) });
 
@@ -68,10 +70,10 @@ export interface CreatedAccount {
 }
 
 export async function createdAccounts(): Promise<CreatedAccount[]> {
-  if (!FACTORY) return [];
+  if (!FACTORIES.length) return [];
   const logs = await scanLogs(
-    (fromBlock, toBlock) => pub.getLogs({ address: FACTORY!, event: ACCOUNT_CREATED, fromBlock, toBlock }),
-    FACTORY_FROM_BLOCK,
+    (fromBlock, toBlock) => pub.getLogs({ address: FACTORIES.map((f) => f.address), event: ACCOUNT_CREATED, fromBlock, toBlock }),
+    earliest(),
   );
   return logs.map((l) => ({
     owner: l.args.owner as Hex,
@@ -85,8 +87,21 @@ export async function actionLogs(accounts: Hex[]) {
   if (!accounts.length) return [];
   return scanLogs(
     (fromBlock, toBlock) => pub.getLogs({ address: accounts, event: ACTION_EXECUTED, fromBlock, toBlock }),
-    FACTORY_FROM_BLOCK,
+    earliest(),
   );
+}
+
+const LOOKUP_ABI = [
+  { type: "function", name: "accountOf", stateMutability: "view", inputs: [{ name: "owner", type: "address" }], outputs: [{ type: "address" }] },
+] as const;
+
+/** The owner's Lifeboat account, newest factory first. */
+export async function lifeboatOf(owner: Hex): Promise<{ account: Hex; version: 1 | 2 } | null> {
+  for (const f of FACTORIES) {
+    const a = await pub.readContract({ address: f.address, abi: LOOKUP_ABI, functionName: "accountOf", args: [owner] });
+    if (!/^0x0{40}$/i.test(a)) return { account: a as Hex, version: f.version };
+  }
+  return null;
 }
 
 export interface Stats {

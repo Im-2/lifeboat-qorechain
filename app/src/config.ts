@@ -28,9 +28,17 @@ export const diana = defineChain({
 type Dep = { contracts: Record<string, string>; txs: { label: string; hash: string }[] };
 const dep = deployments as unknown as Dep;
 
+/** Current factory (v2: rotation, guardians, timelock). New accounts are created here. */
 export const FACTORY = (dep.contracts.LifeboatFactory ?? null) as Hex | null;
 /** Block the factory was deployed in, so log scans start there (filled after deploy). */
 export const FACTORY_FROM_BLOCK = BigInt((dep.contracts as Record<string, string>).LifeboatFactoryBlock ?? "0");
+/** Every factory still holding accounts, newest first (v1 accounts keep working; they lack the v2 features). */
+export const FACTORIES: { address: Hex; fromBlock: bigint; version: 1 | 2 }[] = [
+  ...(dep.contracts.LifeboatFactory ? [{ address: dep.contracts.LifeboatFactory as Hex, fromBlock: FACTORY_FROM_BLOCK, version: 2 as const }] : []),
+  ...(dep.contracts.LifeboatFactoryV1
+    ? [{ address: dep.contracts.LifeboatFactoryV1 as Hex, fromBlock: BigInt(dep.contracts.LifeboatFactoryV1Block ?? "0"), version: 1 as const }]
+    : []),
+];
 
 /** The fest test tokens on diana (ERC-20s mapped to bank denoms `erc20:0x...`). */
 export const TOKENS: { symbol: string; name: string; address: Hex; decimals: number }[] = [

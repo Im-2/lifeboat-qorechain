@@ -2,8 +2,11 @@
   "network": "qorechain-diana",
   "evmChainId": 9800,
   "contracts": {
-    "LifeboatFactory": "0x08920dd90b12f57248a94721f03374ff738159ae",
-    "LifeboatFactoryBlock": "11120806"
+    "LifeboatFactory": "0x980cd7058f612d3e3723fe1147110359f726dc41",
+    "LifeboatFactoryBlock": "11122249",
+    "LifeboatFactoryV1": "0x08920dd90b12f57248a94721f03374ff738159ae",
+    "LifeboatFactoryV1Block": "11120806",
+    "StretchAccount": "0x3643857DA2b831c7712b5f832142d8Cb8Ca8EB95"
   },
   "accounts": {
     "deployer": {
@@ -24,7 +27,7 @@
       "lifeboat": "0x8b72A87F1dd3A258e7873878fAB98D4f4f17E90A"
     },
     "browser-demo": {
-      "evm": "0x0d4d4c2a\u00e2\u20ac\u00a6",
+      "evm": "0x0d4d4c2aÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦",
       "qor": "qor1p59py8tl6eqqyzjwxktdxaeqkkynf68de2r5cz",
       "role": "Lifeboat key generated in the browser (Account screen end-to-end test)",
       "lifeboat": "0xdDe510c6b2A656C2c8aFa95eFb6a904daBe0E5d7"
@@ -164,6 +167,123 @@
       "from": "qor1ggdxgq96rp2lzta50frpskjm2y270gukle3srv",
       "hash": "B11E5985405BC5DA83172B9A645DDB23BF1915C3C3DE9D38FAB52E4C1C5F02C1",
       "at": "2026-12-02T02:16:46.387Z"
+    },
+    {
+      "label": "open EVM window (deployer)",
+      "lane": "native",
+      "from": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas",
+      "hash": "D8844D9C9BBFEACC3F78B587C940B7F1F6AD5D7C6DF2940274F2B5FC46BD2064",
+      "at": "2026-12-02T02:37:52.798Z"
+    },
+    {
+      "label": "deploy LifeboatFactory",
+      "lane": "evm",
+      "from": "0xceb3f611fee4db32ba50b8a7009791c7bd68161d",
+      "hash": "0x14b389347da8681903977eb5265709e810e3fce414960fcb4f0d96e5ddd5af07",
+      "gasUsed": "3814399",
+      "at": "2026-12-02T02:38:14.235Z"
+    },
+    {
+      "label": "open EVM window (relayer, allowedTargets)",
+      "lane": "native",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "E1D916593B8194BFB7512259D4FFA2C6EF925F0355F09E0FF63E4C3393FBDCB5",
+      "at": "2026-12-02T02:39:11.413Z"
+    },
+    {
+      "label": "v2: create Lifeboat account for deployer",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0xe63872e321990a736145dacc9f48c5a80ce7c6068127897f257c4ef3c3afe824",
+      "gasUsed": "3217844",
+      "at": "2026-12-02T02:40:40.015Z"
+    },
+    {
+      "label": "v2: fund stretch account with 6 QOR",
+      "lane": "native",
+      "from": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas",
+      "hash": "DF8BCA074AFAA31B3AE18E520CF0BCF7628583BE38031F1EC8010EF2C8F6FA6F",
+      "at": "2026-12-02T02:40:44.650Z"
+    },
+    {
+      "label": "v2: PQ-signed batch setSecurityDelay(60) + setLargeThreshold(QOR, 1) + setGuardians([relayer, demo], 2)",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x9a7ce2ff9fa71b1afa512f17fcbe7d8c0e803a927a5b7ca7a72bbb1c9df4dd7d",
+      "gasUsed": "528702",
+      "at": "2026-12-02T02:40:54.489Z"
+    },
+    {
+      "label": "v2: PQ-signed queue(2 QOR to demo) behind the timelock",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x2e4d101f2e06ffe9162d794749fb798e809de737492c996e5306f4d9d6dc6ec5",
+      "gasUsed": "291132",
+      "at": "2026-12-02T02:46:03.316Z"
+    },
+    {
+      "label": "v2: executeQueued after the delay (anyone may call)",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x5c1ad660827776e33cd0a331db1098205091786cf6286995004106555edb3eb2",
+      "gasUsed": "45584",
+      "at": "2026-12-02T02:47:06.396Z"
+    },
+    {
+      "label": "v2: startRecovery to demo with 2-of-2 guardian ML-DSA-87 signatures",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0xbcc077a014744c8b472aab6c0edea3f818387233cbac93d83b93b18e297af0c7",
+      "gasUsed": "504568",
+      "at": "2026-12-02T02:47:18.268Z"
+    },
+    {
+      "label": "v2: finalizeRecovery after the delay",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x02eab586f052c8ac421b764480f0978b310596516f71f85894522c648aef010d",
+      "gasUsed": "53714",
+      "at": "2026-12-02T02:48:21.730Z"
+    },
+    {
+      "label": "v2: PQ-signed send 0.1 QOR by the recovered owner (demo key)",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x8a83acabd29851457b15842f6e20f62909c58742581dda31db85aef243b30585",
+      "gasUsed": "249990",
+      "at": "2026-12-02T02:48:29.231Z"
+    },
+    {
+      "label": "v2: PQ-signed proposeRotation to relayer (signed by current owner demo)",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x75624793feeebdcc60f3322e573f32a3da42f821588695aa72d1a83bae56e399",
+      "gasUsed": "288464",
+      "at": "2026-12-02T02:48:39.436Z"
+    },
+    {
+      "label": "v2: acceptRotation signed by the NEW key (proof of possession)",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x69a8f2af069a45ab3ff3b86822e3bb3a9f9caf839431e655be9e1bfeda546cb3",
+      "gasUsed": "243304",
+      "at": "2026-12-02T02:48:42.330Z"
+    },
+    {
+      "label": "v2: finalizeRotation after the delay",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x41019458fb3fd66232b908811bc6c20f8591595536a47797d6dcaa37d93973ca",
+      "gasUsed": "48328",
+      "at": "2026-12-02T02:49:45.250Z"
+    },
+    {
+      "label": "v2: PQ-signed send 0.1 QOR by the rotated key (relayer)",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x743bfb6e1b90f7d65e026fb17eeaf3a700f9a4ed19d7094d603e7a0b600dc752",
+      "gasUsed": "252382",
+      "at": "2026-12-02T02:49:49.515Z"
     }
   ],
   "superseded": [

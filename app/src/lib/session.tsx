@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import type { UnifiedAccount } from "@qorechain/sdk";
 import { parseAbi, type Hex } from "viem";
 import { FACTORY } from "../config";
-import { pub } from "./chain";
+import { lifeboatOf, pub } from "./chain";
 import * as lbkey from "./lbkey";
 
 const FACTORY_ABI = parseAbi([
@@ -16,6 +16,7 @@ export interface Session {
   stored: { evm: Hex; qor: string } | null;
   acc: UnifiedAccount | null;
   account: Hex | null; // deployed Lifeboat account
+  version: 1 | 2 | null;
   predicted: Hex | null;
   setAcc: (a: UnifiedAccount | null) => void;
   refresh: () => Promise<void>;
@@ -29,16 +30,18 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [acc, setAccState] = useState<UnifiedAccount | null>(null);
   const [account, setAccount] = useState<Hex | null>(null);
   const [predicted, setPredicted] = useState<Hex | null>(null);
+  const [version, setVersion] = useState<1 | 2 | null>(null);
 
   const refresh = useCallback(async () => {
     const s = lbkey.stored();
     setStored(s);
     if (!s || !FACTORY) return;
     const [a, p] = await Promise.all([
-      pub.readContract({ address: FACTORY, abi: FACTORY_ABI, functionName: "accountOf", args: [s.evm] }),
+      lifeboatOf(s.evm),
       pub.readContract({ address: FACTORY, abi: FACTORY_ABI, functionName: "predict", args: [s.evm, SALT0] }),
     ]);
-    setAccount(/^0x0{40}$/i.test(a) ? null : (a as Hex));
+    setAccount(a?.account ?? null);
+    setVersion(a?.version ?? null);
     setPredicted(p as Hex);
   }, []);
 
@@ -57,6 +60,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         stored,
         acc,
         account,
+        version,
         predicted,
         setAcc,
         refresh,

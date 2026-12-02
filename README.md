@@ -27,7 +27,7 @@ Every transaction is listed with its measured gas in [`deployments/diana.json`](
 | PQ-signed withdraw (`executeBatch`, ML-DSA-87 verified by `pqcVerify`) | [`0x5db1f4f9…0ba8`](https://explore.qore.network/tx/0x5db1f4f93aeb37fae9974b98fe46ddf18ebc0834a5291f16d1e75d35d2d20ba8) | 260,532 |
 | PQ-signed policy change (`setLimit`) | [`0xd4f0cf01…4e078`](https://explore.qore.network/tx/0xd4f0cf012f1b6860ea8430663f8643bbc866e599fb2921d461ee9fbac26e4078) | 278,331 |
 | Forged ML-DSA signature from an attacker holding the ECDSA key | simulated, refused with `BadSignature` | — |
-| One-transaction migrate (scanner score 45 → 85) | `B11E5985…02C1` (native, hybrid-signed) | — |
+| One-transaction migrate (scanner score 45 → 85 at the time; a live scan now reads 78 after later tests sent it 2 QOR) | `B11E5985…02C1` (native, hybrid-signed) | — |
 
 ## How it works
 

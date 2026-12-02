@@ -233,7 +233,7 @@ The scanner works on any address, read-only, so you can check a wallet you do no
 | No open approvals to unknown spenders | 15 | fUSD, fETH and fBTC `Approval` logs from the last 3 days, then `allowance()` for each spender found. diana caps log queries at 10,000 blocks, so older approvals are not shown |
 | Guardians configured | 15 | `guardianThreshold()` of a v2 account; v1 accounts have no guardians |
 
-Each exposed balance and approval is listed with a link to fix it. **Migrate** moves the exposed balances into your Lifeboat account in one hybrid-signed transaction. On diana, the demo address went from 45 to 85 after one migrate transaction. Its account is v1, so the guardian points are not available to it.
+Each exposed balance and approval is listed with a link to fix it. **Migrate** moves the exposed balances into your Lifeboat account in one hybrid-signed transaction. On diana, the demo address went from 45 to 85 right after one migrate transaction (`B11E5985…`). A live scan of it now reads 78, because the later timelock test sent 2 QOR back to that address, outside its account. Its account is v1, so the guardian points are not available to it.
 
 ---
 

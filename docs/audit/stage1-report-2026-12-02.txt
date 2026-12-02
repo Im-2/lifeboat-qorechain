@@ -1,0 +1,42 @@
+QCAI AI Smart Contract Auditor: stage 1 report (raw text as shown by the dashboard)
+=====================================================================================
+
+Run:            2 December 2026, about 09:41 UTC
+Where:          dashboard.qorechain.io/audit, network switch: Testnet
+Setting:        Ethereum (EVM/Solidity)
+Name:           Lifeboat v2 + modules (stage 1)
+Cost:           150 QOR
+Input file:     docs/audit/stage1-input-Lifeboat_flat.sol (commit 3d13a3e)
+Input sha256:   ec74c0407de89415dc19064fb4ef347dee75f68fb891410d6e2132cf23defafc
+Contents:       PQAuth, LifeboatAccount (v2), LifeboatFactory, PQEscrow, PQDao (45,732 characters)
+
+Security Report
+---------------
+85       SECURITY SCORE
+MEDIUM   RISK LEVEL
+Not scored   QUANTUM SAFE
+
+Executive Summary
+-----------------
+This audit identified several potential vulnerabilities including reentrancy risks in PQEscrow, missing access control in LifeboatAccount, and unchecked return values in external calls. While the overall design appears secure with post-quantum cryptography, some improvements are recommended to enhance robustness and prevent potential exploits.
+
+Vulnerabilities Found: 6 Issues
+-------------------------------
+
+1. [HIGH] Potential Reentrancy in PQEscrow.release() and PQEscrow.refund()
+The PQEscrow contract uses a nonReentrant modifier that checks a _locked variable. However, the modifier does not prevent reentrancy attacks because it's possible for a malicious actor to call functions that modify the state in a way that allows reentrancy.
+
+2. [MEDIUM] Missing Access Control in LifeboatAccount.setGuardians()
+The setGuardians function in LifeboatAccount is marked as 'onlySelf', but there's no explicit access control preventing unauthorized users from calling it directly.
+
+3. [LOW] Potential Overflow in LifeboatAccount._spend()
+In the _spend function, the calculation of 'avail' and subsequent addition to 'l.spent' could lead to integer overflow if not carefully handled.
+
+4. [MEDIUM] Unchecked Return Values in LifeboatAccount.execute() and LifeboatAccount.executeBatch()
+The execute and executeBatch functions in LifeboatAccount make external calls without checking the return value, which could lead to silent failures.
+
+5. [LOW] Potential Front-Running in PQDao.execute()
+The execute function in PQDao could be susceptible to front-running attacks where an attacker might try to manipulate the vote outcome before execution.
+
+6. [INFO] Unbounded Loop in PQDao.vote()
+The vote function in PQDao iterates through all members to check if they've voted, which could be inefficient for large member lists.

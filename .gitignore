@@ -29,3 +29,13 @@ broadcast/*/31337/
 .DS_Store
 Thumbs.db
 *.log
+
+# Wallet exports and other credentials
+wallet*.json
+*.wallet.json
+*keystore*.json
+*.secret
+*.secrets
+id_rsa*
+id_ed25519*
+.npmrc

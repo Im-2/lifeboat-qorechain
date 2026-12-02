@@ -176,6 +176,123 @@ library PQAuth {
     }
 }
 
+// contracts/modules/PQEscrow.sol
+
+/// @notice The one function modules need from `LifeboatFactory`.
+interface ILifeboatRegistry {
+    /// @notice Whether `account` is a Lifeboat account created by the factory.
+    function isLifeboat(address account) external view returns (bool);
+}
+
+/// @title PQEscrow
+/// @notice Two-party escrow with an optional arbitrator, where every party is a Lifeboat account.
+/// @dev A Lifeboat account calls this contract only through `execute`/`executeBatch`, which require the
+/// owner's ML-DSA-87 signature checked by `pqcVerify`. So `msg.sender` being a Lifeboat account means the
+/// right post-quantum signature authorised the call; this contract holds no signature logic of its own and
+/// cannot move funds for anyone who did not authorise it. Immutable, no admin, no fees.
+contract PQEscrow {
+    enum Status {
+        None,
+        Funded,
+        Released,
+        Refunded
+    }
+
+    struct Deal {
+        address depositor;
+        address beneficiary;
+        address arbitrator; // address(0) = none
+        uint128 amount;
+        uint64 deadline; // after this the depositor may reclaim
+        Status status;
+    }
+
+    /// @notice The factory whose accounts may take part.
+    ILifeboatRegistry public immutable registry;
+    /// @notice Number of deals created; ids are 0-based.
+    uint256 public dealCount;
+    mapping(uint256 id => Deal) public deals;
+
+    uint256 private _locked = 1;
+
+    event Created(
+        uint256 indexed id,
+        address indexed depositor,
+        address indexed beneficiary,
+        address arbitrator,
+        uint256 amount,
+        uint64 deadline
+    );
+    event Released(uint256 indexed id, address indexed by);
+    event Refunded(uint256 indexed id, address indexed by);
+
+    error NotLifeboat(address who);
+    error BadDeal();
+    error NotFunded();
+    error NotAllowed();
+    error TransferFailed();
+    error Reentrancy();
+
+    modifier nonReentrant() {
+        if (_locked != 1) revert Reentrancy();
+        _locked = 2;
+        _;
+        _locked = 1;
+    }
+
+    constructor(ILifeboatRegistry registry_) {
+        registry = registry_;
+    }
+
+    /// @notice Opens a deal funded with `msg.value`. The caller is the depositor and must be a Lifeboat account.
+    /// @param beneficiary Lifeboat account paid on release.
+    /// @param arbitrator Optional Lifeboat account that may release or refund (`address(0)` for none).
+    /// @param deadline Timestamp after which the depositor may reclaim the funds on their own.
+    /// @return id The new deal id.
+    function create(address beneficiary, address arbitrator, uint64 deadline) external payable returns (uint256 id) {
+        if (!registry.isLifeboat(msg.sender)) revert NotLifeboat(msg.sender);
+        if (!registry.isLifeboat(beneficiary)) revert NotLifeboat(beneficiary);
+        if (arbitrator != address(0) && !registry.isLifeboat(arbitrator)) revert NotLifeboat(arbitrator);
+        if (
+            msg.value == 0 || msg.value > type(uint128).max || deadline <= block.timestamp || beneficiary == msg.sender
+                || arbitrator == msg.sender || arbitrator == beneficiary
+        ) revert BadDeal();
+        id = dealCount++;
+        // casting to uint128 is safe: msg.value <= type(uint128).max was checked above
+        // forge-lint: disable-next-line(unsafe-typecast)
+        deals[id] = Deal(msg.sender, beneficiary, arbitrator, uint128(msg.value), deadline, Status.Funded);
+        emit Created(id, msg.sender, beneficiary, arbitrator, msg.value, deadline);
+    }
+
+    /// @notice Pays the beneficiary. Callable by the depositor or the arbitrator.
+    function release(uint256 id) external nonReentrant {
+        Deal storage d = deals[id];
+        if (d.status != Status.Funded) revert NotFunded();
+        if (msg.sender != d.depositor && msg.sender != d.arbitrator) revert NotAllowed();
+        d.status = Status.Released;
+        emit Released(id, msg.sender);
+        _pay(d.beneficiary, d.amount);
+    }
+
+    /// @notice Returns the funds to the depositor. Callable by the beneficiary or the arbitrator at any time,
+    /// and by the depositor once the deadline has passed.
+    function refund(uint256 id) external nonReentrant {
+        Deal storage d = deals[id];
+        if (d.status != Status.Funded) revert NotFunded();
+        bool ok = msg.sender == d.beneficiary || msg.sender == d.arbitrator
+            || (msg.sender == d.depositor && block.timestamp >= d.deadline);
+        if (!ok) revert NotAllowed();
+        d.status = Status.Refunded;
+        emit Refunded(id, msg.sender);
+        _pay(d.depositor, d.amount);
+    }
+
+    function _pay(address to, uint256 amount) private {
+        (bool sent,) = to.call{value: amount}("");
+        if (!sent) revert TransferFailed();
+    }
+}
+
 // contracts/LifeboatAccount.sol
 
 /// @title LifeboatAccount
@@ -722,6 +839,120 @@ contract LifeboatAccount {
     }
 }
 
+// contracts/modules/PQDao.sol
+
+/// @title PQDao
+/// @notice A small treasury whose members are Lifeboat accounts. Proposals are voted on by the members'
+/// accounts and executed by anyone once the vote has passed.
+/// @dev Each member votes by calling `vote` from its Lifeboat account, so every vote carries that owner's
+/// ML-DSA-87 signature verified on chain by `pqcVerify` (via the account); this contract holds no signature
+/// logic. Membership, quorum and voting period are fixed at deployment: no admin and no way to change them.
+contract PQDao {
+    struct Proposal {
+        address target;
+        uint256 value;
+        bytes data;
+        uint64 end;
+        uint32 yes;
+        uint32 no;
+        bool executed;
+    }
+
+    /// @notice Lifeboat accounts that may propose and vote.
+    address[] public members;
+    mapping(address => bool) public isMember;
+    /// @notice Minimum yes votes for a proposal to pass.
+    uint32 public immutable quorum;
+    /// @notice Seconds a proposal stays open.
+    uint64 public immutable votingPeriod;
+
+    uint256 public proposalCount;
+    mapping(uint256 id => Proposal) public proposals;
+    mapping(uint256 id => mapping(address member => bool)) public voted;
+
+    uint256 private _locked = 1;
+
+    event Funded(address indexed from, uint256 amount);
+    event Proposed(uint256 indexed id, address indexed proposer, address target, uint256 value, bytes data, uint64 end);
+    event Voted(uint256 indexed id, address indexed member, bool support);
+    event Executed(uint256 indexed id, bytes result);
+
+    error NotLifeboat(address who);
+    error BadConfig();
+    error NotMember();
+    error Closed();
+    error StillOpen();
+    error AlreadyVoted();
+    error NotPassed();
+    error AlreadyExecuted();
+    error CallFailed(bytes reason);
+    error Reentrancy();
+
+    constructor(ILifeboatRegistry registry, address[] memory members_, uint32 quorum_, uint64 votingPeriod_) {
+        uint256 n = members_.length;
+        if (n == 0 || quorum_ == 0 || quorum_ > n || votingPeriod_ < 1 minutes || votingPeriod_ > 30 days) {
+            revert BadConfig();
+        }
+        for (uint256 i = 0; i < n; ++i) {
+            address m = members_[i];
+            if (!registry.isLifeboat(m)) revert NotLifeboat(m);
+            if (isMember[m]) revert BadConfig();
+            isMember[m] = true;
+            members.push(m);
+        }
+        quorum = quorum_;
+        votingPeriod = votingPeriod_;
+    }
+
+    receive() external payable {
+        emit Funded(msg.sender, msg.value);
+    }
+
+    /// @notice Number of members.
+    function memberCount() external view returns (uint256) {
+        return members.length;
+    }
+
+    /// @notice Opens a proposal to call `target` with `value` and `data` from the treasury. Members only.
+    function propose(address target, uint256 value, bytes calldata data) external returns (uint256 id) {
+        if (!isMember[msg.sender]) revert NotMember();
+        if (target == address(this)) revert BadConfig();
+        id = proposalCount++;
+        uint64 end = uint64(block.timestamp) + votingPeriod;
+        proposals[id] = Proposal(target, value, data, end, 0, 0, false);
+        emit Proposed(id, msg.sender, target, value, data, end);
+    }
+
+    /// @notice Casts the calling member's single vote on a proposal.
+    function vote(uint256 id, bool support) external {
+        if (!isMember[msg.sender]) revert NotMember();
+        Proposal storage p = proposals[id];
+        if (p.end == 0 || block.timestamp >= p.end) revert Closed();
+        if (voted[id][msg.sender]) revert AlreadyVoted();
+        voted[id][msg.sender] = true;
+        if (support) ++p.yes;
+        else ++p.no;
+        emit Voted(id, msg.sender, support);
+    }
+
+    /// @notice Executes a passed proposal after voting ends: yes votes reach the quorum and exceed no votes.
+    function execute(uint256 id) external returns (bytes memory result) {
+        if (_locked != 1) revert Reentrancy();
+        _locked = 2;
+        Proposal storage p = proposals[id];
+        if (p.end == 0) revert Closed();
+        if (block.timestamp < p.end) revert StillOpen();
+        if (p.executed) revert AlreadyExecuted();
+        if (p.yes < quorum || p.yes <= p.no) revert NotPassed();
+        p.executed = true;
+        (bool ok, bytes memory ret) = p.target.call{value: p.value}(p.data);
+        if (!ok) revert CallFailed(ret);
+        emit Executed(id, ret);
+        _locked = 1;
+        return ret;
+    }
+}
+
 // contracts/LifeboatFactory.sol
 
 /// @title LifeboatFactory
@@ -775,3 +1006,4 @@ contract LifeboatFactory {
         return keccak256(abi.encode(owner, salt));
     }
 }
+

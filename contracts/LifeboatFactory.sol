@@ -18,6 +18,8 @@ contract LifeboatFactory {
 
     /// @notice The first account created for each owner.
     mapping(address owner => address account) public accountOf;
+    /// @notice Whether an address is a Lifeboat account created by this factory.
+    mapping(address account => bool) public isLifeboat;
 
     /// @notice Emitted when an account is created.
     event AccountCreated(address indexed owner, address indexed account, bytes32 salt, bytes32 keyHash);
@@ -31,6 +33,7 @@ contract LifeboatFactory {
     function createAccount(address owner, bytes32 salt) external payable returns (address account) {
         LifeboatAccount a = new LifeboatAccount{salt: _salt(owner, salt), value: msg.value}(owner);
         account = address(a);
+        isLifeboat[account] = true;
         if (accountOf[owner] == address(0)) accountOf[owner] = account;
         emit AccountCreated(owner, account, salt, a.keyHash());
     }

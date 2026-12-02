@@ -18,6 +18,8 @@ contract LifeboatFactoryTest is LifeboatBase {
         assertEq(a, predicted);
         assertEq(factory.accountOf(bob), a);
         assertEq(LifeboatAccount(payable(a)).factory(), address(factory));
+        assertTrue(factory.isLifeboat(a));
+        assertFalse(factory.isLifeboat(bob));
     }
 
     function test_firstAccountStaysInLookup() public {

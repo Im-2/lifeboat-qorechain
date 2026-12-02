@@ -20,7 +20,7 @@
   --hairline-strong: rgba(255, 255, 255, 0.16);
   --text: #f5f5f5;
   --muted: #a3a3a3;
-  --faint: #737373;
+  --faint: #8a8a8a;
   --ok: #4ade80;
   --warn: #fbbf24;
   --bad: #f87171;
@@ -242,7 +242,7 @@ footer.ftr a { color: var(--muted); }
 .hljs-keyword, .hljs-built_in, .hljs-type { color: #ffffff; font-weight: 600; }
 .hljs-string, .hljs-regexp { color: #bdbdbd; }
 .hljs-number, .hljs-literal { color: #e5e5e5; }
-.hljs-comment { color: #737373; font-style: italic; }
+.hljs-comment { color: #8a8a8a; font-style: italic; }
 .hljs-title, .hljs-title.function_, .hljs-function .hljs-title { color: #ffffff; text-decoration: underline; text-decoration-color: rgba(255,255,255,0.35); text-underline-offset: 3px; }
 .hljs-meta, .hljs-variable, .hljs-params { color: #d4d4d4; }
 .figure { margin: 28px 0; }

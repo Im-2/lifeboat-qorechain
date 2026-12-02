@@ -26,7 +26,7 @@ There is no blue or navy anywhere. Surfaces are neutral near-black grays.
 | `--hairline-strong` | `rgba(255,255,255,0.16)` | section rules, input borders |
 | `--text` | `#f5f5f5` | primary text |
 | `--muted` | `#a3a3a3` | secondary text (about 8:1 on black) |
-| `--faint` | `#737373` | decorative numerals only |
+| `--faint` | `#8a8a8a` | placeholders, code comments, decorative numerals (5.7:1 on black) |
 | `--ok` | `#4ade80` | verified on chain |
 | `--warn` | `#fbbf24` | warning |
 | `--bad` | `#f87171` | exposed |

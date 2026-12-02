@@ -5,6 +5,7 @@ import { useWallet, short } from "./lib/wallet";
 import { Home } from "./pages/Home";
 import { Placeholder } from "./pages/Placeholder";
 import { Scanner } from "./pages/Scanner";
+import { Account } from "./pages/Account";
 
 export const ROUTES = [
   { path: "scanner", label: "Scanner" },
@@ -116,6 +117,9 @@ export function App(): JSX.Element {
   switch (route) {
     case "":
       page = <Home />;
+      break;
+    case "account":
+      page = <Account />;
       break;
     case "scanner":
       page = <Scanner key={query} query={query} />;

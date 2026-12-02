@@ -21,6 +21,12 @@
       "role": "demo",
       "evm": "0x421A6400BA1855F12fB47a46185A5b5115E7a396",
       "qor": "qor1ggdxgq96rp2lzta50frpskjm2y270gukle3srv"
+    },
+    "browser-demo": {
+      "evm": "0x0d4d4c2a\u2026",
+      "qor": "qor1p59py8tl6eqqyzjwxktdxaeqkkynf68de2r5cz",
+      "role": "Lifeboat key generated in the browser (Account screen end-to-end test)",
+      "lifeboat": "0xdDe510c6b2A656C2c8aFa95eFb6a904daBe0E5d7"
     }
   },
   "tokens": {},
@@ -121,6 +127,27 @@
       "hash": "0xd4f0cf012f1b6860ea8430663f8643bbc866e599fb2921d461ee9fbac26e4078",
       "gasUsed": "278331",
       "at": "2026-12-02T02:05:13.542Z"
+    },
+    {
+      "label": "fund qor1t82gqgyll5wykkv7ejaqcnxznyrdgy6aswyxn5 with 0.5 QOR",
+      "lane": "native",
+      "from": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas",
+      "hash": "179B9F1C83C4D9C137FCEAEBBF7C5A7A04E999BBA89C430B693C189CC350FB6A",
+      "at": "2026-12-02T02:06:12.970Z"
+    },
+    {
+      "label": "fund qor1p59py8tl6eqqyzjwxktdxaeqkkynf68de2r5cz with 3 QOR",
+      "lane": "native",
+      "from": "qor1ggdxgq96rp2lzta50frpskjm2y270gukle3srv",
+      "hash": "3CA53297E3C9F88DA0E07075A34328667D73B1EA2F2247743D3D4C2640A2AD09",
+      "at": "2026-12-02T02:10:31.631Z"
+    },
+    {
+      "label": "fund qor1mhj3p34j5etv9j904900k65sfk47pewh4cmdrh with 1 QOR",
+      "lane": "native",
+      "from": "qor1ggdxgq96rp2lzta50frpskjm2y270gukle3srv",
+      "hash": "E6522A73E320C4D370C9C98A87677DC4118E3AB32541A50A38D92DBDE44DAF40",
+      "at": "2026-12-02T02:12:11.568Z"
     }
   ],
   "superseded": [

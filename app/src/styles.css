@@ -246,3 +246,18 @@ footer.ftr a { color: var(--muted); }
   .docs-side ol { columns: 2; column-gap: 0; }
   .docs-body .anchor { display: none; }
 }
+
+/* ---------------------------------------------------------------- small phones */
+@media (max-width: 560px) {
+  .hdr { gap: 8px; padding: 0 16px; }
+  .wordmark { font-size: 26px; gap: 7px; }
+  .wordmark svg { width: 18px; height: 18px; }
+  .hdr-right { gap: 8px; }
+  .hdr-right .btn-sm { height: 36px; padding: 0 12px; font-size: 14px; }
+  .pill { padding: 7px 8px; }
+  main, .ftr { overflow-wrap: anywhere; }
+}
+@media (max-width: 380px) {
+  .wordmark svg { display: none; }
+  .hdr-right .btn-primary { padding: 0 10px; }
+}

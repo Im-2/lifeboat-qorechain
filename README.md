@@ -2,7 +2,7 @@
 
 **Get off the old keys before Q-Day.** Lifeboat is a post-quantum account and migration layer for the EVM on QoreChain. Funds in a Lifeboat account move only with an **ML-DSA-87** signature, which the chain's `pqcVerify` precompile checks on chain. A readiness scanner shows any address what a quantum attacker could take, and one transaction moves it to safety.
 
-**Live app:** https://lifeboat-qorechain.vercel.app · **Documentation:** https://lifeboat-qorechain.vercel.app/docs (also in [`docs/DOCUMENTATION.md`](docs/DOCUMENTATION.md)) · [Threat model](docs/THREAT_MODEL.md) · [Notes](docs/NOTES.md)
+**Live app:** https://lifeboat-qorechain.vercel.app · **Documentation:** https://lifeboat-qorechain.vercel.app/docs (also in [`docs/DOCUMENTATION.md`](docs/DOCUMENTATION.md)) · [Audit](docs/AUDIT.md) · [Threat model](docs/THREAT_MODEL.md) · [CBOM](docs/cbom/) · [Notes](docs/NOTES.md)
 
 It was built for the QoreChain *Build Before Q-Day* hackathon, Post-Quantum dApp track. It runs on the testnet only: `qorechain-diana`, EVM chain ID 9800.
 

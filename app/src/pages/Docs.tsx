@@ -51,9 +51,9 @@ function SigningFlow() {
         </defs>
         {cols.map((c) => (
           <g key={c.label}>
-            <rect x={c.x - 82} y={18} width={164} height={54} rx={3} fill="#0d0f16" stroke="rgba(255,255,255,0.22)" />
-            <text x={c.x} y={42} textAnchor="middle" fill="#f4f5f7" fontFamily="Inter, sans-serif" fontSize={14} fontWeight={500}>{c.label}</text>
-            <text x={c.x} y={60} textAnchor="middle" fill="#9aa0ad" fontFamily="Inter, sans-serif" fontSize={11.5}>{c.sub}</text>
+            <rect x={c.x - 82} y={18} width={164} height={54} rx={3} fill="#0a0a0a" stroke="rgba(255,255,255,0.22)" />
+            <text x={c.x} y={42} textAnchor="middle" fill="#f5f5f5" fontFamily="Inter, sans-serif" fontSize={14} fontWeight={500}>{c.label}</text>
+            <text x={c.x} y={60} textAnchor="middle" fill="#a3a3a3" fontFamily="Inter, sans-serif" fontSize={11.5}>{c.sub}</text>
             <line x1={c.x} y1={72} x2={c.x} y2={480} stroke="rgba(255,255,255,0.14)" strokeDasharray="3 5" />
           </g>
         ))}
@@ -64,7 +64,7 @@ function SigningFlow() {
             return (
               <g key={i}>
                 <path d={`M${x1} ${m.y - 12} h40 v24 h-36`} fill="none" stroke="rgba(255,255,255,0.55)" markerEnd="url(#arr)" />
-                <text x={x1 + 50} y={m.y + 4} fill="#c9ccd4" fontFamily="Inter, sans-serif" fontSize={12.5}>{m.text}</text>
+                <text x={x1 + 50} y={m.y + 4} fill="#d4d4d4" fontFamily="Inter, sans-serif" fontSize={12.5}>{m.text}</text>
               </g>
             );
           }
@@ -72,7 +72,7 @@ function SigningFlow() {
           return (
             <g key={i}>
               <line x1={x1} y1={m.y} x2={x2 + (x2 > x1 ? -4 : 4)} y2={m.y} stroke={m.dashed ? "rgba(74,222,128,0.75)" : "rgba(255,255,255,0.6)"} strokeDasharray={m.dashed ? "5 4" : undefined} markerEnd="url(#arr)" />
-              <text x={left + Math.abs(x2 - x1) / 2} y={m.y - 8} textAnchor="middle" fill={m.dashed ? "#9fe8b8" : "#c9ccd4"} fontFamily="Inter, sans-serif" fontSize={12.5}>{m.text}</text>
+              <text x={left + Math.abs(x2 - x1) / 2} y={m.y - 8} textAnchor="middle" fill={m.dashed ? "#9fe8b8" : "#d4d4d4"} fontFamily="Inter, sans-serif" fontSize={12.5}>{m.text}</text>
             </g>
           );
         })}
@@ -82,7 +82,7 @@ function SigningFlow() {
   );
 }
 
-function ContractsTable() {
+export function ContractsTable() {
   const rows = dep.contractsTable ?? [];
   return (
     <div className="table-wrap">
@@ -103,7 +103,7 @@ function ContractsTable() {
   );
 }
 
-function TransactionsTable() {
+export function TransactionsTable() {
   const rows = dep.highlights ?? [];
   return (
     <div className="table-wrap">
@@ -137,7 +137,7 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-function VerifyPanel() {
+export function VerifyPanel() {
   const rows = dep.contractsTable ?? [];
   const [addr, setAddr] = useState(rows[0]?.address ?? "");
   const [busy, setBusy] = useState(false);

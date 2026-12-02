@@ -141,6 +141,8 @@ A complete PQ-verified action costs about 260k gas, below the ~312k `eth_estimat
 
 **Runtime code.** The compiler inlines the precompile constants as `PUSH2 0x0a01` / `0x0a02`. The full 20-byte addresses therefore did not appear in the first factory's runtime code (`0x90a1EDC7…9b35`, superseded). The factory and every account now also hold them as immutables (`pqcVerifyPrecompile`, `pqcKeyStatusPrecompile`), and the account calls through those immutables. `eth_getCode` on the factory `0x08920DD9…59AE` contains both `…0a01` and `…0a02` as full addresses (verified).
 
+**Native deposit and migrate.** A hybrid-signed `MsgSend` to a Lifeboat account's `qor1…` address credits its EVM balance (verified: 4.0 → 4.5 QOR at `0x59D4…135D`). `receive()` does not run, so there is no `Deposited` event. The migrate screen and `npm run lb -- migrate` build one `MsgSend` with every exposed coin. The QOR path is verified on diana (demo address score 45 → 85, tx `B11E5985…02C1`). Moving fUSD/fETH/fBTC through their `erc20:0x…` bank denoms is **unverified**: none of our accounts holds those tokens yet.
+
 **Faucet budget.** One claim of 100 QOR (2026-12-02, user's sign-in) went to the deployer, which then sent 30 QOR to the relayer and 15 QOR to the demo account. The next claim opens 24 hours later.
 
 ## Endpoints

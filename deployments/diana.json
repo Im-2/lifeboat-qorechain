@@ -20,10 +20,11 @@
     "demo": {
       "role": "demo",
       "evm": "0x421A6400BA1855F12fB47a46185A5b5115E7a396",
-      "qor": "qor1ggdxgq96rp2lzta50frpskjm2y270gukle3srv"
+      "qor": "qor1ggdxgq96rp2lzta50frpskjm2y270gukle3srv",
+      "lifeboat": "0x8b72A87F1dd3A258e7873878fAB98D4f4f17E90A"
     },
     "browser-demo": {
-      "evm": "0x0d4d4c2a\u2026",
+      "evm": "0x0d4d4c2a\u00e2\u20ac\u00a6",
       "qor": "qor1p59py8tl6eqqyzjwxktdxaeqkkynf68de2r5cz",
       "role": "Lifeboat key generated in the browser (Account screen end-to-end test)",
       "lifeboat": "0xdDe510c6b2A656C2c8aFa95eFb6a904daBe0E5d7"
@@ -148,6 +149,21 @@
       "from": "qor1ggdxgq96rp2lzta50frpskjm2y270gukle3srv",
       "hash": "E6522A73E320C4D370C9C98A87677DC4118E3AB32541A50A38D92DBDE44DAF40",
       "at": "2026-12-02T02:12:11.568Z"
+    },
+    {
+      "label": "create Lifeboat account for demo",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x1b2bb7e923613b59f5cfa595b44d2f3824529e5c4fb0a2d711f5692032910dc5",
+      "gasUsed": "1720485",
+      "at": "2026-12-02T02:16:16.330Z"
+    },
+    {
+      "label": "migrate demo -> demo's Lifeboat (one hybrid MsgSend)",
+      "lane": "native",
+      "from": "qor1ggdxgq96rp2lzta50frpskjm2y270gukle3srv",
+      "hash": "B11E5985405BC5DA83172B9A645DDB23BF1915C3C3DE9D38FAB52E4C1C5F02C1",
+      "at": "2026-12-02T02:16:46.387Z"
     }
   ],
   "superseded": [
@@ -156,5 +172,12 @@
       "block": "11120745",
       "reason": "redeployed so the full 0x..0a01/0x..0a02 addresses sit in runtime code as immutables"
     }
-  ]
+  ],
+  "scannerDemo": {
+    "address": "qor1ggdxgq96rp2lzta50frpskjm2y270gukle3srv",
+    "scoreBefore": 45,
+    "scoreAfter": 85,
+    "migrateTx": "B11E5985405BC5DA83172B9A645DDB23BF1915C3C3DE9D38FAB52E4C1C5F02C1",
+    "note": "guardians (15 points) are a stretch module, not deployed"
+  }
 }

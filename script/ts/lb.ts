@@ -12,6 +12,7 @@
  *   npm run lb -- pqtoken <owner> <token> <to> <amount> [--relayer=name]
  *   npm run lb -- setlimit <owner> <qor|token> <amount> [--relayer=name]
  *   npm run lb -- attack <owner> <to> <QOR>            forged ML-DSA signature, simulated only
+ *   npm run lb -- migrate <from> <owner>               one hybrid MsgSend: QOR above 1 QOR + fUSD/fETH/fBTC into owner's Lifeboat
  */
 import { readFileSync, existsSync } from "node:fs";
 import { generatePqcKeypair, pqcSign } from "@qorechain/sdk";
@@ -226,6 +227,26 @@ const commands: Record<string, () => Promise<void>> = {
     } catch (e) {
       console.log(`  BLOCKED by ${owner}'s Lifeboat on diana: ${why(e)}`);
     }
+  },
+
+  async migrate() {
+    const [, from, owner] = args;
+    const f = await load(from);
+    const dest = await lifeboatOf(owner);
+    const { hexToBech32 } = await import("@qorechain/sdk");
+    const coins: { denom: string; amount: string }[] = [];
+    const qor = await chain.uqorBalance(f.acc.cosmos);
+    if (qor > 1_200_000n) coins.push({ denom: "uqor", amount: (qor - 1_200_000n).toString() });
+    for (const [sym, t] of Object.entries({ fUSD: "0x97143B771D34ddb9130b807b135Ae675A5a963CA", fETH: "0x02292293c13880a26242690eb70a0e42B8E91c28", fBTC: "0x4604e7E45b2ecdbfbDc157103f5B2b62cb16451A" })) {
+      const b = (await chain.pub.readContract({ address: t as Hex, abi: erc20Abi, functionName: "balanceOf", args: [f.acc.evm as Hex] })) as bigint;
+      if (b > 0n) coins.push({ denom: `erc20:${t}`, amount: b.toString() });
+      if (b > 0n) console.log(`  ${sym}: ${b}`);
+    }
+    coins.sort((a, b) => (a.denom < b.denom ? -1 : 1));
+    const msg = { typeUrl: "/cosmos.bank.v1beta1.MsgSend", value: { fromAddress: f.acc.cosmos, toAddress: hexToBech32(dest, "qor"), amount: coins } };
+    const h = await chain.broadcastNative(f.acc, "hybrid", [msg as never]);
+    console.log(`  migrated ${coins.map((c) => `${c.amount} ${c.denom}`).join(", ")} -> ${dest}, tx ${h}`);
+    dep.recordTx({ label: `migrate ${from} -> ${owner}'s Lifeboat (one hybrid MsgSend)`, lane: "native", from: f.acc.cosmos, hash: h });
   },
 
   async balances() {

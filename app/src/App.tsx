@@ -8,6 +8,8 @@ import { Scanner } from "./pages/Scanner";
 import { Account } from "./pages/Account";
 import { Inspector } from "./pages/Inspector";
 import { Migrate } from "./pages/Migrate";
+import { Docs } from "./pages/Docs";
+import { Recovery } from "./pages/Recovery";
 
 export const ROUTES = [
   { path: "scanner", label: "Scanner" },
@@ -119,6 +121,12 @@ export function App(): JSX.Element {
   switch (route) {
     case "":
       page = <Home />;
+      break;
+    case "docs":
+      page = <Docs />;
+      break;
+    case "recovery":
+      page = <Recovery />;
       break;
     case "migrate":
       page = <Migrate />;

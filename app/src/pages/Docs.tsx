@@ -1,4 +1,5 @@
-import deployments from "../../../deployments/diana.json";
+import deployments from "../generated/diana.json";
+import { to } from "../lib/nav";
 import { EXPLORER_TX, FACTORY, PQC_KEY_STATUS, PQC_VERIFY } from "../config";
 
 const dep = deployments as unknown as {
@@ -78,7 +79,7 @@ cast code ${FACTORY ?? "<factory>"} --rpc-url https://evm-testnet.qore.host | gr
 # an account calls them, and pins the owner's key
 cast call <account> "pqcVerifyPrecompile()(address)" --rpc-url https://evm-testnet.qore.host
 cast call <account> "keyHash()(bytes32)"             --rpc-url https://evm-testnet.qore.host`}</pre>
-        <p className="muted" style={{ marginTop: 12 }}>Or paste any Lifeboat transaction into the <a href="#/inspector">Inspector</a>: it recomputes the digest and re-runs pqcVerify live.</p>
+        <p className="muted" style={{ marginTop: 12 }}>Or paste any Lifeboat transaction into the <a href={to("inspector")}>Inspector</a>: it recomputes the digest and re-runs pqcVerify live.</p>
       </div>
 
       <div className="section">
@@ -95,7 +96,7 @@ cast call <account> "keyHash()(bytes32)"             --rpc-url https://evm-testn
             <div className="row" key={t.hash}>
               <div className="small">{t.label}</div>
               <div className="mono small">{t.gasUsed ? `${Number(t.gasUsed).toLocaleString()} gas` : t.lane}</div>
-              <a className="mono small" href={t.lane === "evm" ? `#/inspector?tx=${t.hash}` : `#/inspector?tx=${t.hash}`}>inspect</a>
+              <a className="mono small" href={t.lane === "evm" ? to(`inspector?tx=${t.hash}`) : to(`inspector?tx=${t.hash}`)}>inspect</a>
             </div>
           ))}
         </div>

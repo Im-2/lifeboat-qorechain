@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { to } from "../lib/nav";
 import { formatEther } from "viem";
 import { FACTORY } from "../config";
 import { readStats, type Stats } from "../lib/chain";
@@ -78,13 +79,13 @@ export function Home() {
             is still exposed.
           </p>
           <div className="cta">
-            <a className="btn btn-primary" href="#/scanner">
+            <a className="btn btn-primary" href={to("scanner")}>
               Scan an address
             </a>
-            <a className="link" href="#/account">
+            <a className="link" href={to("account")}>
               Create an account
             </a>
-            <a className="link" href="#/docs">
+            <a className="link" href={to("docs")}>
               How it works
             </a>
             <p className="cta-note">

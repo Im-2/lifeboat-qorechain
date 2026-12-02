@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { to } from "../lib/nav";
 import {
   encodeFunctionData,
   erc20Abi,
@@ -24,7 +25,7 @@ type Busy = string | null;
 function TxLink({ hash, label }: { hash: string; label?: string }) {
   const h = hash.startsWith("0x") ? hash : hash.toUpperCase();
   return (
-    <a className="mono" href={`#/inspector?tx=${h}`}>
+    <a className="mono" href={to(`inspector?tx=${h}`)}>
       {label ?? short(h, 8)}
     </a>
   );

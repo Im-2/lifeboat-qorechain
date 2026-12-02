@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { to } from "../lib/nav";
 import { decodeEventLog, decodeFunctionData, formatEther, parseAbi, type Hex } from "viem";
 import { hexToBech32 } from "@qorechain/sdk";
 import accountAbi from "../abi/LifeboatAccount.json";
@@ -201,7 +202,7 @@ export function Inspector({ query }: { query: string }) {
       if (/^0x[0-9a-fA-F]{64}$/.test(t)) setView(await inspectEvm(t as Hex));
       else if (/^[0-9a-fA-F]{64}$/.test(t)) setView(await inspectNative(t.toUpperCase()));
       else throw new Error("Paste a 0x… EVM transaction hash or a 64-hex native transaction hash.");
-      history.replaceState(null, "", `#/inspector?tx=${t}`);
+      history.replaceState(null, "", to(`inspector?tx=${t}`));
     } catch (e) {
       setErr(e instanceof Error ? e.message.split("\n")[0] : String(e));
     } finally {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { to } from "../lib/nav";
 import { encodeFunctionData, erc20Abi, formatUnits, getAddress, isAddress, parseAbi, type Hex } from "viem";
 import { hexToBech32 } from "@qorechain/sdk";
 import { TOKENS } from "../config";
@@ -126,7 +127,7 @@ export function Migrate() {
       {!w.qor ? (
         <div className="cta">
           <button className="btn btn-primary" onClick={w.connect}>Connect QoreX</button>
-          <a className="link" href="#/scanner">Scan an address first</a>
+          <a className="link" href={to("scanner")}>Scan an address first</a>
         </div>
       ) : (
         <>
@@ -136,7 +137,7 @@ export function Migrate() {
               <div>To (Lifeboat)</div>
               <div>
                 <input className="input" style={{ width: "100%" }} value={dest} onChange={(e) => setDest(e.target.value)} placeholder="0x… your Lifeboat account" aria-label="Lifeboat account address" />
-                {!s.account && <div className="muted small" style={{ marginTop: 6 }}>No account yet? <a href="#/account">Create one</a>.</div>}
+                {!s.account && <div className="muted small" style={{ marginTop: 6 }}>No account yet? <a href={to("account")}>Create one</a>.</div>}
               </div>
               <div />
             </div>
@@ -196,8 +197,8 @@ export function Migrate() {
       {err && <div className="note bad" role="alert">{err}</div>}
       {tx && (
         <div className="note ok">
-          Done. <a className="mono" href={`#/inspector?tx=${tx}`}>Inspect the transaction</a>
-          {after && <> · <a href={`#/scanner?a=${w.qor}`}>full readiness report</a></>}
+          Done. <a className="mono" href={to(`inspector?tx=${tx}`)}>Inspect the transaction</a>
+          {after && <> · <a href={to(`scanner?a=${w.qor}`)}>full readiness report</a></>}
         </div>
       )}
     </div>

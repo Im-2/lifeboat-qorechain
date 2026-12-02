@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { to } from "../lib/nav";
 import { encodeFunctionData, getAddress, isAddress, keccak256, parseEther, formatEther, type Hex } from "viem";
 import { bech32ToHex } from "@qorechain/sdk";
 import accountAbi from "../abi/LifeboatAccount.json";
@@ -144,7 +145,7 @@ export function Recovery() {
 
       {!acc && (
         <div className="note warn">
-          Unlock your Lifeboat key on the <a href="#/account">Account</a> screen first.
+          Unlock your Lifeboat key on the <a href={to("account")}>Account</a> screen first.
         </div>
       )}
       {acc && s.account && s.version === 1 && (
@@ -153,7 +154,7 @@ export function Recovery() {
           Create a v2 account to use them.
         </div>
       )}
-      {acc && !s.account && <div className="note">Create your account on the <a href="#/account">Account</a> screen first.</div>}
+      {acc && !s.account && <div className="note">Create your account on the <a href={to("account")}>Account</a> screen first.</div>}
 
       {account && st && (
         <>
@@ -289,7 +290,7 @@ export function Recovery() {
 
       {busy && <div className="note" aria-live="polite">{busy}</div>}
       {err && <div className="note bad" role="alert">{err}</div>}
-      {ok && <div className="note ok" aria-live="polite">{ok.msg} {ok.hash && <a className="mono" href={`#/inspector?tx=${ok.hash}`}>Inspect</a>}</div>}
+      {ok && <div className="note ok" aria-live="polite">{ok.msg} {ok.hash && <a className="mono" href={to(`inspector?tx=${ok.hash}`)}>Inspect</a>}</div>}
     </div>
   );
 }

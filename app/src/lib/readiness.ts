@@ -7,6 +7,7 @@
  *   15  guardians configured                           read from the account (recovery module)
  */
 import { erc20Abi, formatUnits, isAddress, parseAbi, getAddress, type Hex } from "viem";
+import { to } from "./nav";
 import { bech32ToHex } from "@qorechain/sdk";
 import { FACTORY, TOKENS } from "../config";
 import { BLOCK_SECONDS, keyStatus, lifeboatOf as findLifeboat, pub, scanLogs, type KeyStatus } from "./chain";
@@ -102,7 +103,7 @@ export async function scan(input: string, onProgress?: (msg: string) => void): P
     signals.push({ key: "pqkey", title: "ML-DSA-87 key", points: 15, max: 30, level: "warn", detail: "Registered, but without a proof of possession. Lifeboat requires a proven key." });
   } else {
     signals.push({ key: "pqkey", title: "ML-DSA-87 key", points: 0, max: 30, level: "bad", detail: "No post-quantum key registered. This address can only sign with ECDSA." });
-    exposures.push({ kind: "key", asset: "Signing key", amount: "ECDSA only", detail: "Register an ML-DSA-87 key next to the classical key.", fix: { label: "Register a key", href: "#/account" } });
+    exposures.push({ kind: "key", asset: "Signing key", amount: "ECDSA only", detail: "Register an ML-DSA-87 key next to the classical key.", fix: { label: "Register a key", href: to("account") } });
   }
 
   // 2. funds
@@ -117,7 +118,7 @@ export async function scan(input: string, onProgress?: (msg: string) => void): P
   assets.push({ symbol: "QOR", outside: formatUnits(qorOut, 18), inside: formatUnits(qorIn, 18) });
   if (qorExposed + qorIn > 0n) shares.push(Number((qorIn * 10_000n) / (qorExposed + qorIn)) / 10_000);
   if (qorExposed > 0n) {
-    exposures.push({ kind: "balance", asset: "QOR", amount: formatUnits(qorExposed, 18), detail: "Held by the ECDSA address (1 QOR kept for fees is not counted).", fix: { label: "Move to Lifeboat", href: "#/migrate" } });
+    exposures.push({ kind: "balance", asset: "QOR", amount: formatUnits(qorExposed, 18), detail: "Held by the ECDSA address (1 QOR kept for fees is not counted).", fix: { label: "Move to Lifeboat", href: to("migrate") } });
   }
   const tokenBalances = await Promise.all(
     TOKENS.map(async (t) => {
@@ -132,7 +133,7 @@ export async function scan(input: string, onProgress?: (msg: string) => void): P
     assets.push({ symbol: t.symbol, outside: formatUnits(out, t.decimals), inside: formatUnits(inside, t.decimals) });
     if (out + inside > 0n) shares.push(Number((inside * 10_000n) / (out + inside)) / 10_000);
     if (out > 0n) {
-      exposures.push({ kind: "balance", asset: t.symbol, amount: formatUnits(out, t.decimals), detail: "Held by the ECDSA address.", fix: { label: "Move to Lifeboat", href: "#/migrate" }, token: t.address });
+      exposures.push({ kind: "balance", asset: t.symbol, amount: formatUnits(out, t.decimals), detail: "Held by the ECDSA address.", fix: { label: "Move to Lifeboat", href: to("migrate") }, token: t.address });
     }
   }
   const share = shares.length ? shares.reduce((a, b) => a + b, 0) / shares.length : 0;
@@ -180,7 +181,7 @@ export async function scan(input: string, onProgress?: (msg: string) => void): P
         asset: t.symbol,
         amount: unlimited ? "unlimited" : formatUnits(allowance, t.decimals),
         detail: `Spender ${spender} can move this without any signature from you.`,
-        fix: { label: "Revoke", href: "#/migrate" },
+        fix: { label: "Revoke", href: to("migrate") },
         token,
         spender,
       });
@@ -209,7 +210,7 @@ export async function scan(input: string, onProgress?: (msg: string) => void): P
         guardianSignal = { key: "guardians", title: "Guardians", points: 15, max: 15, level: "ok", detail: `${k} of ${gs.length} guardians, each with a pinned ML-DSA-87 key, can recover the account after the security delay; the owner can cancel.` };
       } else {
         guardianSignal = { key: "guardians", title: "Guardians", points: 0, max: 15, level: "bad", detail: "No guardians: if the PQ key is lost, the funds are stuck." };
-        exposures.push({ kind: "key", asset: "Recovery", amount: "no guardians", detail: "Set k-of-n guardians so a lost key is not a lost account.", fix: { label: "Add guardians", href: "#/recovery" } });
+        exposures.push({ kind: "key", asset: "Recovery", amount: "no guardians", detail: "Set k-of-n guardians so a lost key is not a lost account.", fix: { label: "Add guardians", href: to("recovery") } });
       }
     } catch {
       guardianSignal = { key: "guardians", title: "Guardians", points: 0, max: 15, level: "off", detail: "This is a v1 account, which has no guardian recovery. A v2 account adds it." };

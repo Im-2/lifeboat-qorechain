@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { to } from "../lib/nav";
 import { hexToBech32 } from "@qorechain/sdk";
 import { scan, type Report } from "../lib/readiness";
 import { useWallet } from "../lib/wallet";
@@ -20,7 +21,7 @@ export function Scanner({ query }: { query: string }) {
     try {
       const r = await scan(addr, setBusy);
       setReport(r);
-      history.replaceState(null, "", `#/scanner?a=${encodeURIComponent(addr.trim())}`);
+      history.replaceState(null, "", to(`scanner?a=${encodeURIComponent(addr.trim())}`));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

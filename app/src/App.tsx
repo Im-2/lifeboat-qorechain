@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { current, to } from "./lib/nav";
 import { NETWORK } from "./config";
 import { blockHeight } from "./lib/chain";
 import { useWallet, short } from "./lib/wallet";
@@ -22,31 +23,25 @@ export const ROUTES = [
 
 export type Route = "" | (typeof ROUTES)[number]["path"];
 
-/** Hash routing keeps the app a plain static site (GitHub Pages friendly). */
+/** Path routing (see lib/nav.ts): real URLs like /docs, served as static files. */
 function useRoute(): [Route, string] {
-  const read = () => {
-    const [p, q = ""] = location.hash.replace(/^#\/?/, "").split("?");
-    return [p as Route, q] as [Route, string];
-  };
+  const read = () => current() as [Route, string];
   const [r, setR] = useState(read);
   useEffect(() => {
     const f = () => {
-      setR(read());
-      window.scrollTo(0, 0);
+      const next = read();
+      setR(next);
+      if (!location.hash) window.scrollTo(0, 0);
     };
-    window.addEventListener("hashchange", f);
-    return () => window.removeEventListener("hashchange", f);
+    window.addEventListener("popstate", f);
+    return () => window.removeEventListener("popstate", f);
   }, []);
   return r;
 }
 
-export const go = (path: string) => {
-  location.hash = `#/${path}`;
-};
-
 function Wordmark() {
   return (
-    <a className="wordmark" href="#/" aria-label="Lifeboat home">
+    <a className="wordmark" href={to("")} aria-label="Lifeboat home">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M3 14h18l-2.6 5.5H5.6z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
         <path d="M12 3v11M12 4l5.5 7H12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
@@ -76,7 +71,7 @@ function Header({ route }: { route: Route }) {
       <Wordmark />
       <nav id="tabs" className={`tabs${open ? " open" : ""}`} aria-label="Main">
         {ROUTES.map((r) => (
-          <a key={r.path} className="tab" href={`#/${r.path}`} aria-current={route === r.path ? "page" : undefined}>
+          <a key={r.path} className="tab" href={to(`${r.path}`)} aria-current={route === r.path ? "page" : undefined}>
             {r.label}
           </a>
         ))}

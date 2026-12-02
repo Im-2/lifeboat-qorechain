@@ -2,7 +2,7 @@
  * Public configuration. No secrets: endpoints are public and contract addresses come
  * from deployments/diana.json, which the deploy scripts write.
  */
-import deployments from "../../deployments/diana.json";
+import deployments from "./generated/diana.json";
 import { defineChain, type Hex } from "viem";
 
 export const NETWORK = "qorechain-diana";

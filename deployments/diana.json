@@ -1,0 +1,24 @@
+{
+  "network": "qorechain-diana",
+  "evmChainId": 9800,
+  "contracts": {},
+  "accounts": {
+    "deployer": {
+      "role": "deployer",
+      "evm": "0xcEB3F611Fee4db32BA50b8a7009791c7bd68161d",
+      "qor": "qor1e6elvy07undn9wjshznsp9u3c77ks9sa0zleas"
+    },
+    "relayer": {
+      "role": "relayer",
+      "evm": "0x6Bf53B47C1c85b549b77De276756CF134E36a928",
+      "qor": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe"
+    },
+    "demo": {
+      "role": "demo",
+      "evm": "0x421A6400BA1855F12fB47a46185A5b5115E7a396",
+      "qor": "qor1ggdxgq96rp2lzta50frpskjm2y270gukle3srv"
+    }
+  },
+  "tokens": {},
+  "txs": []
+}

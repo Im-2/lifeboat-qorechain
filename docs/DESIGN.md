@@ -9,7 +9,7 @@ This file is the reference for every screen. A third-party screenshot set the ty
 | Display: page titles, hero, large numerals, wordmark | **Instrument Serif** (Google Fonts, OFL) | The italic sets one accent word per headline, e.g. "Get off the old keys before *Q-Day*" |
 | Everything else: body, labels, buttons, tabs, tables | **Inter** (Google Fonts, OFL) | `font-feature-settings: "tnum"` for numbers in tables |
 
-Both load with `font-display: swap`. Fallbacks: `Georgia, serif` and `system-ui, sans-serif`.
+Both are self-hosted (SIL OFL; `@fontsource/instrument-serif` and `@fontsource-variable/inter`, Latin subset, in `app/public/fonts`), preloaded in `index.html`, and load with `font-display: swap`. There is no third-party font request, and the CSP allows fonts from the site only. Metric-matched fallback faces (`size-adjust` from measured widths) keep the swap from re-wrapping text; after those come `Georgia, serif` and `system-ui, sans-serif`.
 
 Scale: hero 52–112 px (clamp), landing section titles 38–68 px, page titles 44–64 px, stat numerals 44–64 px, readiness score 120–200 px, body 16–18 px, labels 14 px, small print 13 px.
 

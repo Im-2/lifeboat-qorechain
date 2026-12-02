@@ -1,3 +1,9 @@
+/* Self-hosted fonts (SIL OFL): @fontsource/instrument-serif and @fontsource-variable/inter, Latin subset.
+   font-display: swap; files are preloaded in index.html. */
+@font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/instrument-serif-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url("/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/fonts/inter-latin-wght-normal.woff2") format("woff2"); }
+
 /* Metric-matched fallbacks: the web fonts load with font-display: swap, and these stop the swap from
    re-wrapping text (measured: Instrument Serif is ~83% as wide as Times New Roman and ~76% as wide as
    Georgia; Inter is ~107% as wide as Arial). The later face wins when both local fonts exist. */
@@ -387,3 +393,6 @@ html { scroll-padding-top: 88px; }
 
 /* the static hero in index.html is for the home page only (see public/boot.js) */
 .not-home #top-static { display: none; }
+
+/* occupies the header's height in the static HTML so nothing shifts when the app mounts */
+.hdr-placeholder { height: 72px; }

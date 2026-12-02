@@ -9,16 +9,14 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" as="image" type="image/avif" media="(min-width: 721px)" href="/img/hero-1280.avif" imagesrcset="/img/hero-800.avif 800w, /img/hero-1280.avif 1280w, /img/hero-1897.avif 1897w" imagesizes="100vw" fetchpriority="high" />
     <link rel="preload" as="image" type="image/avif" media="(max-width: 720px)" href="/img/hero-m-720.avif" imagesrcset="/img/hero-m-480.avif 480w, /img/hero-m-720.avif 720w" imagesizes="100vw" fetchpriority="high" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap"
-    />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/instrument-serif-latin-400-normal.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/instrument-serif-latin-400-italic.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-wght-normal.woff2" crossorigin />
     <title>Lifeboat · post-quantum accounts on QoreChain</title>
   </head>
   <body>
     <div id="root">
+      <div class="hdr-placeholder" aria-hidden="true"></div>
       <!-- static hero -->
       <!-- Painted from the HTML so the image and headline show before the JavaScript loads. Keep in sync with Hero() in src/pages/Home.tsx; React replaces this once it mounts. -->
       <section class="hero" id="top-static" aria-labelledby="hero-title-static">

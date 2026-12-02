@@ -25,18 +25,12 @@ import { createWalletClient, encodeFunctionData, hashTypedData, http, toHex, typ
 import { privateKeyToAccount } from "viem/accounts";
 import { COMET_RPC, diana, EVM_RPC, NETWORK, REST } from "../config";
 import { pub } from "./chain";
+import { STORE, forget, stored, type Sealed } from "./keystore";
 
-const STORE = "lifeboat.key.v1";
+export { forget, stored };
+
 const ITER = 600_000;
 
-interface Sealed {
-  v: 1;
-  evm: string;
-  qor: string;
-  salt: string;
-  iv: string;
-  ct: string;
-}
 
 const b64 = (u: Uint8Array) => btoa(String.fromCharCode(...u));
 const unb64 = (s: string): Uint8Array<ArrayBuffer> => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -52,12 +46,6 @@ async function aesKey(pass: string, salt: Uint8Array<ArrayBuffer>): Promise<Cryp
   );
 }
 
-export function stored(): { evm: Hex; qor: string } | null {
-  const raw = localStorage.getItem(STORE);
-  if (!raw) return null;
-  const s = JSON.parse(raw) as Sealed;
-  return { evm: s.evm as Hex, qor: s.qor };
-}
 
 export async function create(pass: string, phrase?: string): Promise<{ acc: UnifiedAccount; mnemonic: string }> {
   if (pass.length < 10) throw new Error("Use a passphrase of at least 10 characters.");
@@ -87,9 +75,6 @@ export async function unlock(pass: string): Promise<UnifiedAccount> {
   return deriveUnifiedAccount(new TextDecoder().decode(plain), 0);
 }
 
-export function forget(): void {
-  localStorage.removeItem(STORE);
-}
 
 // ------------------------------------------------------------------ native lane (browser)
 

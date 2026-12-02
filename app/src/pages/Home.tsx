@@ -4,7 +4,7 @@ import faq from "../generated/DOCUMENTATION.md?faq";
 import { FACTORY } from "../config";
 import { readStats, type Stats } from "../lib/chain";
 import { navigate, to } from "../lib/nav";
-import { ContractsTable, TransactionsTable, VerifyPanel } from "./Docs";
+import { ContractsTable, TransactionsTable, VerifyPanel } from "../components/Live";
 
 const REPO = "https://github.com/Im-2/lifeboat-qorechain";
 const fmt = (n: number | null) => (n === null ? "—" : n.toLocaleString("en-US"));

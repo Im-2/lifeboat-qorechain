@@ -4,7 +4,7 @@ import type { UnifiedAccount } from "@qorechain/sdk";
 import { parseAbi, type Hex } from "viem";
 import { FACTORY } from "../config";
 import { lifeboatOf, pub } from "./chain";
-import * as lbkey from "./lbkey";
+import * as lbkey from "./keystore";
 
 const FACTORY_ABI = parseAbi([
   "function accountOf(address owner) view returns (address)",

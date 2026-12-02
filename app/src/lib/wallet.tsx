@@ -1,7 +1,7 @@
 /** QoreX connection (native provider, window.qorex.native) shared across pages. */
 import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 import { getQorexNative } from "@qorechain/qorex-types";
-import { bech32ToHex } from "@qorechain/sdk";
+import { bech32ToHex } from "./bech32";
 import { NETWORK } from "../config";
 
 export interface WalletState {

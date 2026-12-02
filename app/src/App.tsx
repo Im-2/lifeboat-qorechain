@@ -1,17 +1,20 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import { current, to } from "./lib/nav";
 import { NETWORK } from "./config";
 import { blockHeight } from "./lib/chain";
 import { useWallet, short } from "./lib/wallet";
 import { Home } from "./pages/Home";
 import { Placeholder } from "./pages/Placeholder";
-import { Scanner } from "./pages/Scanner";
-import { Account } from "./pages/Account";
-import { Inspector } from "./pages/Inspector";
-import { Migrate } from "./pages/Migrate";
-import { Docs } from "./pages/Docs";
-import { Recovery } from "./pages/Recovery";
 import { Footer } from "./components/Footer";
+
+
+// every page except Home loads on demand, so the first visit does not download the SDK and cryptography code
+const Scanner = lazy(() => import("./pages/Scanner").then((m) => ({ default: m.Scanner })));
+const Account = lazy(() => import("./pages/Account").then((m) => ({ default: m.Account })));
+const Inspector = lazy(() => import("./pages/Inspector").then((m) => ({ default: m.Inspector })));
+const Migrate = lazy(() => import("./pages/Migrate").then((m) => ({ default: m.Migrate })));
+const Docs = lazy(() => import("./pages/Docs").then((m) => ({ default: m.Docs })));
+const Recovery = lazy(() => import("./pages/Recovery").then((m) => ({ default: m.Recovery })));
 
 export const ROUTES = [
   { path: "scanner", label: "Scanner" },
@@ -152,7 +155,9 @@ export function App(): JSX.Element {
           </div>
         </div>
       )}
-      <main id="main">{page}</main>
+      <main id="main">
+        <Suspense fallback={<div className="wrap page muted">Loading…</div>}>{page}</Suspense>
+      </main>
       <Footer />
     </>
   );

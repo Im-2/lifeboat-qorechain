@@ -1,3 +1,10 @@
+/* Metric-matched fallbacks: the web fonts load with font-display: swap, and these stop the swap from
+   re-wrapping text (measured: Instrument Serif is ~83% as wide as Times New Roman and ~76% as wide as
+   Georgia; Inter is ~107% as wide as Arial). The later face wins when both local fonts exist. */
+@font-face { font-family: "Instrument Serif Fallback"; src: local("Times New Roman"), local("Liberation Serif"), local("Times"); size-adjust: 83%; }
+@font-face { font-family: "Instrument Serif Fallback"; src: local("Georgia"); size-adjust: 76.3%; }
+@font-face { font-family: "Inter Fallback"; src: local("Arial"), local("Liberation Sans"), local("Helvetica"); size-adjust: 107%; }
+
 /* Lifeboat design system: see docs/DESIGN.md */
 :root {
   --bg: #000000;
@@ -11,8 +18,8 @@
   --ok: #4ade80;
   --warn: #fbbf24;
   --bad: #f87171;
-  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: "Instrument Serif", "Instrument Serif Fallback", Georgia, "Times New Roman", serif;
+  --sans: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --pad: clamp(20px, 5vw, 72px);
   --max: 1360px;

@@ -154,7 +154,9 @@ export function App(): JSX.Element {
       <main id="main">{page}</main>
       <footer className="ftr">
         <span>Lifeboat · testnet only (qorechain-diana, EVM 9800). Test QOR has no value.</span>
-        <span>
+        <span style={{ display: "flex", gap: 20, flexWrap: "wrap" }}>
+          <a href={to("docs")}>Documentation</a>
+          <a href={to("docs#8-verify-it-yourself")}>Verify on chain</a>
           <a href="https://github.com/Im-2/lifeboat-qorechain">Source (Apache-2.0)</a>
         </span>
       </footer>

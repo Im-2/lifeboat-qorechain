@@ -286,7 +286,7 @@ export function Home() {
           </div>
           <div>
             <h3><span className="status bad">Not covered</span></h3>
-            <p>Anyone holding your PQ key can spend within your limits. The timelock applies per call, so set a daily limit as well. It is testnet only, and has not had a third-party audit. The QCAI audit has not been run yet.</p>
+            <p>Anyone holding your PQ key can spend within your limits. The timelock applies per call, so set a daily limit as well. It is testnet only, and has not had a third-party audit. QCAI stage 1 scored it 85/100 with six findings that we assessed as not applicable; stage 2 has not been run.</p>
           </div>
         </div>
         <p className="doc-links">

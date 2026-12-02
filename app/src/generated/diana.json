@@ -32,7 +32,7 @@
       "lifeboat": "0x8b72A87F1dd3A258e7873878fAB98D4f4f17E90A"
     },
     "browser-demo": {
-      "evm": "0x0d4d4c2a\u00c3\u0192\u00c6\u2019\u00c3\u2020\u00e2\u20ac\u2122\u00c3\u0192\u00e2\u20ac\u0161\u00c3\u201a\u00c2\u00a2\u00c3\u0192\u00c6\u2019\u00c3\u201a\u00c2\u00a2\u00c3\u0192\u00c2\u00a2\u00c3\u00a2\u00e2\u20ac\u0161\u00c2\u00ac\u00c3\u2026\u00c2\u00a1\u00c3\u0192\u00e2\u20ac\u0161\u00c3\u201a\u00c2\u00ac\u00c3\u0192\u00c6\u2019\u00c3\u00a2\u00e2\u201a\u00ac\u00c5\u00a1\u00c3\u0192\u00e2\u20ac\u0161\u00c3\u201a\u00c2\u00a6",
+      "evm": "0x0d0a121d7fd640020a4e3596d37720b58934e8ed",
       "qor": "qor1p59py8tl6eqqyzjwxktdxaeqkkynf68de2r5cz",
       "role": "Lifeboat key generated in the browser (Account screen end-to-end test)",
       "lifeboat": "0xdDe510c6b2A656C2c8aFa95eFb6a904daBe0E5d7"

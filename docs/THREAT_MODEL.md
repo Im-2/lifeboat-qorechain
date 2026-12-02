@@ -50,4 +50,4 @@ This covers the contracts (`PQAuth`, `LifeboatAccount`, `LifeboatFactory`, the `
 - **Scanner window.** The scanner reads approvals from the last 3 days only, because diana caps log queries at 10,000 blocks. The UI says so.
 - **Mocks.** Unit tests use `MockPQC`, which is a mock. Real ML-DSA-87 verification is exercised only by the diana scripts and the app.
 - **TLS and hosting.** The key exchange to the app and to diana is hybrid post-quantum, but the certificate signatures are classical (see `docs/cbom/`). Whoever controls the site's hosting or DNS could serve different code, which is why the app recomputes the digest and why the contracts, not the app, enforce the limits.
-- **No third-party audit.** The QCAI review results are recorded in `docs/AUDIT.md` once the runs are complete.
+- **No third-party audit.** QCAI stage 1 scored the contracts 85/100 (risk MEDIUM) with six findings that we assessed as not applicable to the code; each has a test (`docs/AUDIT.md`). Stage 2 has not been run. An AI review and our own assessment are not a formal audit.

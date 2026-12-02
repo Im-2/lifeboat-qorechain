@@ -88,7 +88,7 @@ QoreX does not offer arbitrary ML-DSA signing yet (`signArbitrary` is refused). 
 ```sh
 # contracts
 git clone --recurse-submodules https://github.com/Im-2/lifeboat-qorechain && cd lifeboat-qorechain
-forge test                       # 87 tests: unit, fuzz, invariant (with MockPQC)
+forge test                       # 94 tests: unit, fuzz, invariant (with MockPQC)
 
 # app
 cd app && npm install && npm run dev     # http://localhost:5173
@@ -123,14 +123,14 @@ Or open the Inspector with `#/inspector?tx=0x5db1f4f93aeb37fae9974b98fe46ddf18eb
 
 ## Tests
 
-- `forge test` runs 87 tests. They cover the happy path, the v2 timelock, rotation and guardian recovery (with every reject), the escrow and DAO modules, replay, wrong chain, wrong account, expiry, other key, unregistered/unproven/rotated keys, every fail-closed path of both precompiles, limits and window reset, allowlist, `policyVersion` invalidation, reentrancy through a malicious receiver and a malicious ERC-20, and digest and limit fuzzing.
+- `forge test` runs 94 tests. They cover the happy path, the v2 timelock, rotation and guardian recovery (with every reject), the escrow and DAO modules, replay, wrong chain, wrong account, expiry, other key, unregistered/unproven/rotated keys, every fail-closed path of both precompiles, limits and window reset, allowlist, `policyVersion` invalidation, reentrancy through a malicious receiver and a malicious ERC-20, and digest and limit fuzzing.
 - There are three invariants: funds leave only with a valid PQ signature, a nonce is never accepted twice, and window spend never exceeds the limit.
 - **Unit tests use `MockPQC`, which is a mock.** It is etched at the precompile addresses. Real ML-DSA-87 verification is exercised only on diana, by the scripts and the app.
 
 ## Security
 
 - Threat model: [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md)
-- Audit (two-stage QCAI): [`docs/AUDIT.md`](docs/AUDIT.md) *(in progress)*
+- Audit (two-stage QCAI): [`docs/AUDIT.md`](docs/AUDIT.md). Stage 1 ran on 2 December 2026: 85/100, risk MEDIUM, 6 findings, each assessed against the code with a test and no contract change. Stage 2 has not been run.
 - Recon notes, with every precompile fact and how it was verified: [`docs/NOTES.md`](docs/NOTES.md)
 
 ## Limitations

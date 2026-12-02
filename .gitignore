@@ -1,0 +1,31 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*seed*.txt
+*seed-phrase*
+*mnemonic*
+keys/
+**/keys/
+keystore/
+*.keystore
+*mldsa*.sk
+*.sk
+secrets/
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+out/
+cache/
+broadcast/*/31337/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

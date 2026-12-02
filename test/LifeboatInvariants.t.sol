@@ -102,12 +102,12 @@ contract Handler is Test {
 contract LifeboatInvariants is LifeboatBase {
     Handler handler;
     uint256 initialBalance;
-    uint256 constant CAP = 5 ether;
+    uint128 constant CAP = 5 ether;
 
     function setUp() public override {
         super.setUp();
         vm.deal(address(account), 1_000 ether);
-        run(selfCall(abi.encodeCall(LifeboatAccount.setLimit, (address(0), uint128(CAP)))));
+        run(selfCall(abi.encodeCall(LifeboatAccount.setLimit, (address(0), CAP))));
         initialBalance = address(account).balance;
         handler = new Handler(account, verifier, ownerKey, otherKey, CAP);
         // start the limit window ghost aligned with the account's (no spend yet)

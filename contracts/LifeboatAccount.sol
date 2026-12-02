@@ -412,7 +412,8 @@ contract LifeboatAccount {
             bytes memory pk = PQAuth.registeredKey(pqcKeyStatusPrecompile, g);
             if (keccak256(pk) != guardianKeyHash[g]) revert KeyChanged();
             if (!PQAuth.verify(pqcVerifyPrecompile, pk, sigs[i], d)) revert BadSignature();
-            bitmap |= 1 << idx;
+            // forge-lint: disable-next-line(incorrect-shift)
+            bitmap |= 1 << idx; // set bit idx
         }
         ++recoveryNonce; // these signatures are spent
         uint64 eta = uint64(block.timestamp) + securityDelay;

@@ -34,6 +34,11 @@ contract LifeboatAccount {
     bytes32 public immutable keyHash;
     /// @notice The factory that deployed this account.
     address public immutable factory;
+    /// @notice The `pqcVerify` precompile this account calls (0x..0a01). Held as an immutable so the
+    /// full address is visible in the deployed runtime code.
+    address public immutable pqcVerifyPrecompile = PQAuth.PQC_VERIFY;
+    /// @notice The `pqcKeyStatus` precompile this account calls (0x..0a02).
+    address public immutable pqcKeyStatusPrecompile = PQAuth.PQC_KEY_STATUS;
 
     /// @notice Next nonce an action must carry. Increases by one per executed action.
     uint256 public nonce;
@@ -226,10 +231,10 @@ contract LifeboatAccount {
         if (block.timestamp > deadline) revert Expired();
         uint256 n = nonce;
         if (nonce_ != n) revert BadNonce(n, nonce_);
-        bytes memory pubkey = PQAuth.registeredKey(owner);
+        bytes memory pubkey = PQAuth.registeredKey(pqcKeyStatusPrecompile, owner);
         if (keccak256(pubkey) != keyHash) revert KeyChanged();
         d = PQAuth.digestFromCallHashes(address(this), hashes, n, deadline, policyVersion);
-        if (!PQAuth.verify(pubkey, pqSig, d)) revert BadSignature();
+        if (!PQAuth.verify(pqcVerifyPrecompile, pubkey, pqSig, d)) revert BadSignature();
         nonce = n + 1; // consumed before any outgoing call
     }
 

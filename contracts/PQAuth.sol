@@ -52,8 +52,13 @@ library PQAuth {
     /// @notice Read and validate `account`'s registered ML-DSA-87 public key.
     /// @dev Reverts unless the key is registered, possession-proven, ML-DSA-87 and 2592 bytes.
     function registeredKey(address account) internal view returns (bytes memory pubkey) {
+        return registeredKey(PQC_KEY_STATUS, account);
+    }
+
+    /// @notice `registeredKey` against an explicit key-status precompile address.
+    function registeredKey(address keyStatusPrecompile, address account) internal view returns (bytes memory pubkey) {
         (bool ok, bytes memory ret) =
-            PQC_KEY_STATUS.staticcall(abi.encodeWithSelector(bytes4(keccak256("pqcKeyStatus(address)")), account));
+            keyStatusPrecompile.staticcall(abi.encodeWithSelector(bytes4(keccak256("pqcKeyStatus(address)")), account));
         if (!ok) revert KeyStatusUnavailable();
         bool registered;
         uint8 alg;
@@ -109,8 +114,17 @@ library PQAuth {
     /// @notice True only if `pqcVerify` succeeded and returned exactly one canonical `true` word.
     /// @dev A revert, empty return, wrong length or any value other than 1 is `false` (fail closed).
     function verify(bytes memory pubkey, bytes calldata signature, bytes32 digest) internal view returns (bool) {
+        return verify(PQC_VERIFY, pubkey, signature, digest);
+    }
+
+    /// @notice `verify` against an explicit verify precompile address.
+    function verify(address verifyPrecompile, bytes memory pubkey, bytes calldata signature, bytes32 digest)
+        internal
+        view
+        returns (bool)
+    {
         if (signature.length != SIGNATURE_LENGTH) return false;
-        (bool ok, bytes memory ret) = PQC_VERIFY.staticcall(
+        (bool ok, bytes memory ret) = verifyPrecompile.staticcall(
             abi.encodeWithSelector(
                 bytes4(keccak256("pqcVerify(bytes,bytes,bytes)")), pubkey, signature, abi.encodePacked(digest)
             )

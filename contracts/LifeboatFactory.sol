@@ -2,6 +2,7 @@
 pragma solidity ^0.8.28;
 
 import {LifeboatAccount} from "./LifeboatAccount.sol";
+import {PQAuth} from "./PQAuth.sol";
 
 /// @title LifeboatFactory
 /// @notice Deterministic (CREATE2) creation of Lifeboat accounts and an owner -> account lookup.
@@ -10,6 +11,11 @@ import {LifeboatAccount} from "./LifeboatAccount.sol";
 /// on someone's behalf grants the creator nothing. The account address depends only on
 /// the factory, the owner and the salt, so it can be predicted before the key exists.
 contract LifeboatFactory {
+    /// @notice The `pqcVerify` precompile every account verifies with (0x..0a01).
+    address public immutable pqcVerifyPrecompile = PQAuth.PQC_VERIFY;
+    /// @notice The `pqcKeyStatus` precompile accounts read owner keys from (0x..0a02).
+    address public immutable pqcKeyStatusPrecompile = PQAuth.PQC_KEY_STATUS;
+
     /// @notice The first account created for each owner.
     mapping(address owner => address account) public accountOf;
 

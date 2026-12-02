@@ -142,6 +142,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.015
   padding: 20px 0; border-bottom: 1px solid var(--hairline);
 }
 .row > :first-child { color: var(--muted); font-size: 15px; }
+.row > * { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 720px) { .row { grid-template-columns: 1fr; } }
 .section { margin-top: 72px; }
 .section h2 { font-size: clamp(32px, 3.6vw, 44px); }
@@ -155,8 +156,8 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.015
 label.lbl { display: block; color: var(--muted); font-size: 14px; margin-bottom: 8px; }
 
 /* ---------------------------------------------------------------- status */
-.status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; white-space: nowrap; }
-.status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.status { display: inline-flex; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 500; }
+.status::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; transform: translateY(-1px); }
 .status.ok { color: var(--ok); }
 .status.warn { color: var(--warn); }
 .status.bad { color: var(--bad); }

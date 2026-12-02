@@ -10,7 +10,7 @@ const EXPLORER = "https://dashboard.qorechain.io/explorer";
 
 export const dep = deployments as unknown as {
   contractsTable?: { name: string; address: string }[];
-  highlights?: { what: string; hash: string; gasUsed?: string | null; lane: string }[];
+  highlights?: { what: string; hash: string; gasUsed?: string | null; lane: string; status?: string }[];
 };
 
 const txUrl = (h: string) => `${EXPLORER}/tx/${h}`;
@@ -48,7 +48,7 @@ export function TransactionsTable() {
             <tr key={r.hash}>
               <td>{r.what}</td>
               <td><a className="mono" href={txUrl(r.hash)} target="_blank" rel="noreferrer" title={r.hash}>{short(r.hash, 10)}</a>{" "}<a className="small" href={`/inspector?tx=${r.hash}`}>inspect</a></td>
-              <td className="mono">{r.gasUsed ? Number(r.gasUsed).toLocaleString("en-US") : r.lane === "native" ? "native tx" : "—"}</td>
+              <td className="mono">{r.status === "reverted" ? <span className="status ok">refused on chain</span> : r.gasUsed ? Number(r.gasUsed).toLocaleString("en-US") : r.lane === "native" ? "native tx" : "—"}</td>
             </tr>
           ))}
         </tbody>

@@ -297,7 +297,7 @@ cast code 0x980CD7058F612D3E3723Fe1147110359F726dC41 --rpc-url https://evm-testn
 
 2. **A signature check really happens.** Open the Inspector for any Lifeboat transaction hash. It recomputes the digest at the previous block, confirms it equals the one in the `ActionExecuted` event, and re-runs `pqcVerify` live.
 
-3. **Forged or replayed actions fail.** The test suite covers replays, wrong-chain and wrong-account signatures, expired deadlines and every precompile failure mode. On diana, `npm run lb -- attack` simulates a forged signature, and it is refused with `BadSignature`.
+3. **Forged or replayed actions fail.** The test suite covers replays, wrong-chain and wrong-account signatures, expired deadlines and every precompile failure mode. On diana, both are also mined as real reverted transactions: the same signed action submitted twice reverts with `BadNonce` (`0x58f8be8a81b66ee493a663d3bdab3bfbeaf026ad821cba7627abec144aca699b`), and a valid digest signed by a different ML-DSA-87 key reverts with `BadSignature` (`0x70d63d9aa78ebcc64f47a7c834af9b8f680723e2231469748f002084af113d85`). `npm run lb -- attack` simulates the forged signature without spending gas.
 
 4. **The home-page numbers are live.** They are read from factory and account events and from balances. A number that cannot be read shows "—".
 
@@ -323,6 +323,9 @@ cast code 0x980CD7058F612D3E3723Fe1147110359F726dC41 --rpc-url https://evm-testn
 | PQ-signed `setLimit` (278,331 gas) | `0xd4f0cf012f1b6860ea8430663f8643bbc866e599fb2921d461ee9fbac26e4078` |
 | Migrate in one hybrid `MsgSend`: score 45 to 85 | `B11E5985405BC5DA83172B9A645DDB23BF1915C3C3DE9D38FAB52E4C1C5F02C1` |
 | Recovery started with 2-of-2 guardian signatures | `0xbcc077a014744c8b472aab6c0edea3f818387233cbac93d83b93b18e297af0c7` |
+| Timelock: PQ-signed queue, then the owner cancels it | `0xd60bbb93b9afb5801c46b7e3e5916ebb66afbec07c17a89337dbc0f69ca849a2` |
+| Replay refused: the same signed action submitted twice reverts (`BadNonce`) | `0x58f8be8a81b66ee493a663d3bdab3bfbeaf026ad821cba7627abec144aca699b` |
+| Wrong signature refused: a different ML-DSA-87 key reverts (`BadSignature`) | `0x70d63d9aa78ebcc64f47a7c834af9b8f680723e2231469748f002084af113d85` |
 | Escrow released by the depositor, beneficiary paid 0.5 QOR | `0xdc3bd2c5e5fe5e424aec27224eecc8245fea85350afed5fff53e5d6cdb9005dd` |
 | DAO proposal executed after two PQ-signed votes | `0xc5bc938a8aab32d39503efd42740c54a67b8ecb38c8680647ca4032ef1dba67e` |
 <!-- live:transactions:end -->

@@ -449,6 +449,55 @@
       "hash": "0xc5bc938a8aab32d39503efd42740c54a67b8ecb38c8680647ca4032ef1dba67e",
       "gasUsed": "47923",
       "at": "2026-12-02T08:55:10.390Z"
+    },
+    {
+      "label": "open EVM window (relayer, allowedTargets = the v2 account) for the proof run",
+      "lane": "native",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "194F7F720BB21D56630BD10356FFD04DD8101031557B51704FC7AE5DADBFF6F6",
+      "at": "2026-12-02T14:03:05.954Z"
+    },
+    {
+      "label": "timelock: PQ-signed queue of a 2 QOR transfer",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0xc2e34399d03303ea2e98dfd0d299ceed44ee3f9290e725b5bddac9387dc4a76c",
+      "gasUsed": "273960",
+      "at": "2026-12-02T14:03:29.588Z"
+    },
+    {
+      "label": "timelock: PQ-signed cancelQueued (the owner cancels before the delay ends)",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0xd60bbb93b9afb5801c46b7e3e5916ebb66afbec07c17a89337dbc0f69ca849a2",
+      "gasUsed": "241201",
+      "at": "2026-12-02T14:03:59.805Z"
+    },
+    {
+      "label": "replay test: PQ-signed send of 0.01 QOR (first use of the signature)",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x3a9c40265c438dabdfe529ae715c782643fee7394599d543946b01c5b43df6fd",
+      "gasUsed": "252286",
+      "at": "2026-12-02T14:04:04.834Z"
+    },
+    {
+      "label": "replay test: the SAME signed action submitted again (rejected on chain: BadNonce)",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x58f8be8a81b66ee493a663d3bdab3bfbeaf026ad821cba7627abec144aca699b",
+      "gasUsed": "400000",
+      "at": "2026-12-02T14:04:15.725Z",
+      "status": "reverted"
+    },
+    {
+      "label": "wrong-signature test: a valid digest signed by a different ML-DSA-87 key (rejected on chain: BadSignature)",
+      "lane": "evm",
+      "from": "qor1d06nk37pepd4fxmhmcnkw4k0zd8rd2fg085qpe",
+      "hash": "0x70d63d9aa78ebcc64f47a7c834af9b8f680723e2231469748f002084af113d85",
+      "gasUsed": "400000",
+      "at": "2026-12-02T14:04:20.782Z",
+      "status": "reverted"
     }
   ],
   "superseded": [
@@ -591,6 +640,26 @@
       "hash": "0x71f6b7d8afa9113a42f4989b6c4e1df3752086186b51e3899545eac2114bd840",
       "gasUsed": "3000000",
       "lane": "evm"
+    },
+    {
+      "what": "Timelock: PQ-signed queue, then the owner cancels it",
+      "hash": "0xd60bbb93b9afb5801c46b7e3e5916ebb66afbec07c17a89337dbc0f69ca849a2",
+      "gasUsed": "241201",
+      "lane": "evm"
+    },
+    {
+      "what": "Replay refused: the same signed action submitted twice reverts",
+      "hash": "0x58f8be8a81b66ee493a663d3bdab3bfbeaf026ad821cba7627abec144aca699b",
+      "gasUsed": "400000",
+      "lane": "evm",
+      "status": "reverted"
+    },
+    {
+      "what": "Wrong signature refused: a different ML-DSA-87 key reverts",
+      "hash": "0x70d63d9aa78ebcc64f47a7c834af9b8f680723e2231469748f002084af113d85",
+      "gasUsed": "400000",
+      "lane": "evm",
+      "status": "reverted"
     }
   ],
   "contractsTable": [

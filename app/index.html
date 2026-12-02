@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Lifeboat: a post-quantum account and Q-Day migration layer on QoreChain. Every action needs an ML-DSA-87 signature checked on chain." />
     <meta name="theme-color" content="#000000" />
+    <script src="/boot.js"></script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" as="image" type="image/avif" media="(min-width: 721px)" href="/img/hero-1280.avif" imagesrcset="/img/hero-800.avif 800w, /img/hero-1280.avif 1280w, /img/hero-1897.avif 1897w" imagesizes="100vw" fetchpriority="high" />
     <link rel="preload" as="image" type="image/avif" media="(max-width: 720px)" href="/img/hero-m-720.avif" imagesrcset="/img/hero-m-480.avif 480w, /img/hero-m-720.avif 720w" imagesizes="100vw" fetchpriority="high" />
@@ -17,7 +18,30 @@
     <title>Lifeboat · post-quantum accounts on QoreChain</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- static hero -->
+      <!-- Painted from the HTML so the image and headline show before the JavaScript loads. Keep in sync with Hero() in src/pages/Home.tsx; React replaces this once it mounts. -->
+      <section class="hero" id="top-static" aria-labelledby="hero-title-static">
+        <picture class="hero-bg" aria-hidden="true">
+          <source media="(max-width: 720px)" type="image/avif" srcset="/img/hero-m-480.avif 480w, /img/hero-m-720.avif 720w" sizes="100vw" />
+          <source media="(max-width: 720px)" type="image/webp" srcset="/img/hero-m-480.webp 480w, /img/hero-m-720.webp 720w" sizes="100vw" />
+          <source type="image/avif" srcset="/img/hero-800.avif 800w, /img/hero-1280.avif 1280w, /img/hero-1897.avif 1897w" sizes="100vw" />
+          <source type="image/webp" srcset="/img/hero-800.webp 800w, /img/hero-1280.webp 1280w, /img/hero-1897.webp 1897w" sizes="100vw" />
+          <img src="/img/hero-1280.webp" alt="" width="1897" height="829" decoding="async" fetchpriority="high" />
+        </picture>
+        <div class="hero-shade" aria-hidden="true"></div>
+        <div class="wrap hero-inner">
+          <h1 id="hero-title-static">Get off the old keys before <em>Q-Day</em></h1>
+          <p class="lede">Lifeboat moves your funds into an account that only a post-quantum signature can spend, and shows you what is still exposed.</p>
+          <div class="cta">
+            <a class="btn btn-primary" href="/scanner">Scan an address</a>
+            <a class="link" href="/account">Create an account</a>
+            <a class="link" href="#how">How it works</a>
+            <p class="cta-note">Every action from a Lifeboat account carries an ML-DSA-87 signature that QoreChain's <span class="mono">pqcVerify</span> precompile checks on chain. A stolen ECDSA key alone moves nothing.</p>
+          </div>
+        </div>
+      </section>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

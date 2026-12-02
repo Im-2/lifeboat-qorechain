@@ -384,3 +384,6 @@ html { scroll-padding-top: 88px; }
   .points li { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr; }
 }
+
+/* the static hero in index.html is for the home page only (see public/boot.js) */
+.not-home #top-static { display: none; }

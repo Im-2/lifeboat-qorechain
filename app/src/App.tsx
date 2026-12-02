@@ -4,6 +4,7 @@ import { blockHeight } from "./lib/chain";
 import { useWallet, short } from "./lib/wallet";
 import { Home } from "./pages/Home";
 import { Placeholder } from "./pages/Placeholder";
+import { Scanner } from "./pages/Scanner";
 
 export const ROUTES = [
   { path: "scanner", label: "Scanner" },
@@ -115,6 +116,9 @@ export function App(): JSX.Element {
   switch (route) {
     case "":
       page = <Home />;
+      break;
+    case "scanner":
+      page = <Scanner key={query} query={query} />;
       break;
     default:
       page = <Placeholder route={route} query={query} />;

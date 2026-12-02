@@ -41,7 +41,7 @@ Sizes: the public key is 2,592 bytes, the signature is 4,627 bytes and the secre
 
 Signing in TypeScript uses `pqcSign(secretKey, messageBytes)` from `@qorechain/sdk`. It is deterministic by default, and `{hedged: true}` is also accepted by the chain. It signs the raw message bytes, with no pre-hash and no context string (**verified on diana**: a raw 32-byte keccak digest signed this way verifies).
 
-`algorithmId` for ML-DSA-87 (Dilithium-5) is `1`. **Verified in source** (`workshop-1/03-hybrid-inspector/src/App.tsx:111`, the vault test mock). **Unverified on diana** for a registered key.
+`algorithmId` for ML-DSA-87 (Dilithium-5) is `1`. **Verified on diana**: `pqcKeyStatus` for an existing registered address (`0xa8C9…7670`) returns `(true, 1, <2592 bytes>, true)`. The chain's own parameters (`GET /qorechain/pqc/v1/params`) report `default_signature_algo: 1` (`dilithium5`), `hybrid_signature_mode: required` and `allow_classical_fallback: false`.
 
 ### Raw key or address lookup?
 
@@ -116,6 +116,13 @@ Source: `workshop-2/01-qday-vault/scripts/window.ts:136-148` and the README's Pa
 | Scoped window parameters | `blocks`, `maxTxs`, `maxValue`, `nativeOnly`, `allowedTargets`(≤16), plus v3.2.8 scope lists | verified in source; diana version unverified |
 | Is `pqcVerify` gas-expensive? | Yes: ~300k per verified action | verified on diana (estimate) |
 | QCAI audit commands and output | Dashboard web UI, not a CLI; score, risk and findings | verified in source |
+
+## Log queries and block time
+
+- `eth_getLogs` refuses ranges over **10,000 blocks** ("maximum [from, to] blocks distance: 10000"). **Verified on diana.** One 10k-block query takes about 2 s.
+- Block time is about **1.46 s** (46,595 blocks in 68,115 s, measured). So 10k blocks is about 4 h, and the scanner's approval scan covers the last 3 days.
+- EVM JSON-RPC, REST and Comet RPC all send `Access-Control-Allow-Origin: *`, so the frontend needs no proxy or backend.
+- QoreX's `signArbitrary` is refused in current builds (`@qorechain/qorex-types` 0.1.0), so QoreX cannot sign a Lifeboat digest with its ML-DSA-87 key. The Lifeboat owner key is therefore generated and used in the browser, as the spec requires.
 
 ## Endpoints
 

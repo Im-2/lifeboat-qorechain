@@ -396,3 +396,6 @@ html { scroll-padding-top: 88px; }
 
 /* occupies the header's height in the static HTML so nothing shifts when the app mounts */
 .hdr-placeholder { height: 72px; }
+
+/* tap targets in the live tables */
+.live-block td a, .docs-body td a { display: inline-block; min-height: 24px; line-height: 24px; padding: 0 4px; }

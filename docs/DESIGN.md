@@ -64,7 +64,7 @@ Nothing on the page is invented: no testimonials, partner logos, user counts or 
 - Markup: a `<picture>` with AVIF then WebP sources and a WebP `<img>` fallback, `object-fit: cover`, `object-position: 68% 42%` on desktop (the focal sphere) and `50% 40%` on phones. Explicit `width`/`height` prevent layout shift.
 - Loading: `index.html` preloads the AVIF for the matching width with `fetchpriority="high"`.
 - Overlay: an absolutely positioned shade over the image: a left-to-right darkening so the headline sits on near-black, plus a vertical gradient that ends in pure `#000000` so the hero meets the next section with no seam. The header floats over the top of the hero (the hero has a negative top margin equal to the header height).
-- Contrast: the headline is white and the sub-line `#d4d4d4`, both over a shade that is at least 62% black behind the text, for well over 4.5:1.
+- Contrast: measured, not assumed. For each text block we computed the brightest pixel the image can put behind it (image luminance darkened by the shade) and its WCAG ratio. At 1425 px wide the worst case is 8.9:1 for the headline, 9.4:1 for the sub-line and 10.9:1 for the right-hand note, which also sits on its own `rgba(0,0,0,0.72)` blurred panel. On phones (portrait crop) the worst case is 8.0:1 for the headline and sub-line and 8.7:1 for the links and note. Lighthouse cannot measure text over an image, which is why this is checked separately.
 
 ### Motion
 

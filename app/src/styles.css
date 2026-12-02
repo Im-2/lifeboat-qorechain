@@ -280,17 +280,17 @@ html { scroll-padding-top: 88px; }
 .hero-shade {
   position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(0,0,0,0.78) 0, rgba(0,0,0,0.30) 22%, rgba(0,0,0,0.30) 52%, rgba(0,0,0,0.82) 82%, #000 100%),
-    linear-gradient(90deg, rgba(0,0,0,0.86) 0%, rgba(0,0,0,0.62) 38%, rgba(0,0,0,0.12) 78%, rgba(0,0,0,0) 100%);
+    linear-gradient(180deg, rgba(0,0,0,0.80) 0, rgba(0,0,0,0.42) 20%, rgba(0,0,0,0.42) 50%, rgba(0,0,0,0.86) 80%, #000 100%),
+    linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.80) 45%, rgba(0,0,0,0.50) 72%, rgba(0,0,0,0.12) 92%, rgba(0,0,0,0) 100%);
 }
 .hero-inner { position: relative; z-index: 1; padding-top: clamp(72px, 11vw, 150px); padding-bottom: clamp(96px, 12vw, 170px); }
 .hero h1 { text-shadow: 0 1px 24px rgba(0,0,0,0.6); }
 .hero .lede { color: #d4d4d4; }
-.hero .cta-note { color: #c4c4c4; }
+.hero .cta-note { color: #d4d4d4; padding: 14px 18px; background: rgba(0,0,0,0.72); backdrop-filter: blur(6px); border-left: 1px solid var(--hairline-strong); }
 @media (max-width: 720px) {
   .hero-bg img { object-position: 50% 40%; }
   .hero-shade {
-    background: linear-gradient(180deg, rgba(0,0,0,0.80) 0, rgba(0,0,0,0.55) 40%, rgba(0,0,0,0.80) 78%, #000 100%);
+    background: linear-gradient(180deg, rgba(0,0,0,0.86) 0, rgba(0,0,0,0.78) 35%, rgba(0,0,0,0.88) 80%, #000 100%);
   }
 }
 .hdr { background: rgba(0,0,0,0.62); }

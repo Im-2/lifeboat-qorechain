@@ -93,13 +93,17 @@ export async function actionLogs(accounts: Hex[]) {
 
 const LOOKUP_ABI = [
   { type: "function", name: "accountOf", stateMutability: "view", inputs: [{ name: "owner", type: "address" }], outputs: [{ type: "address" }] },
+  { type: "function", name: "owner", stateMutability: "view", inputs: [], outputs: [{ type: "address" }] },
 ] as const;
 
 /** The owner's Lifeboat account, newest factory first. */
 export async function lifeboatOf(owner: Hex): Promise<{ account: Hex; version: 1 | 2 } | null> {
   for (const f of FACTORIES) {
     const a = await pub.readContract({ address: f.address, abi: LOOKUP_ABI, functionName: "accountOf", args: [owner] });
-    if (!/^0x0{40}$/i.test(a)) return { account: a as Hex, version: f.version };
+    if (/^0x0{40}$/i.test(a)) continue;
+    // accountOf records the owner at creation; after a rotation or recovery the account belongs to someone else
+    const current = await pub.readContract({ address: a as Hex, abi: LOOKUP_ABI, functionName: "owner" });
+    if (current.toLowerCase() === owner.toLowerCase()) return { account: a as Hex, version: f.version };
   }
   return null;
 }

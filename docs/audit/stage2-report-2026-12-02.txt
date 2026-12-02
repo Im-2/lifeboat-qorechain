@@ -1,0 +1,44 @@
+QCAI AI Smart Contract Auditor: stage 2 report (raw text as shown by the dashboard)
+=====================================================================================
+
+Run:            2 December 2026, a little after 10:00 UTC (approximate; after failed payment attempts, see docs/AUDIT.md)
+Where:          dashboard.qorechain.io/audit, network switch: Testnet
+Setting:        Ethereum (EVM/Solidity)
+Name:           Lifeboat v2 + modules (stage 2)
+Cost:           150 QOR
+Input file:     docs/audit/stage1-input-Lifeboat_flat.sol (the same frozen source as stage 1, commit 3d13a3e)
+Input sha256:   ec74c0407de89415dc19064fb4ef347dee75f68fb891410d6e2132cf23defafc
+Contents:       PQAuth, LifeboatAccount (v2), LifeboatFactory, PQEscrow, PQDao (45,732 characters)
+
+Security Report
+---------------
+85       SECURITY SCORE
+MEDIUM   RISK LEVEL
+Not scored   QUANTUM SAFE
+
+Executive Summary
+-----------------
+This audit identified several medium severity issues related to reentrancy protection, access control, and potential integer overflows. The core security model relies heavily on post-quantum cryptography which appears well-implemented. However, some standard Solidity best practices are not fully applied, particularly around reentrancy protection and access control.
+
+Vulnerabilities Found: 6 Issues
+-------------------------------
+
+1. [HIGH] Potential Reentrancy in PQEscrow
+The PQEscrow contract uses a nonReentrant modifier but the _pay function performs external calls without proper reentrancy protection.
+
+2. [MEDIUM] Missing Access Control in LifeboatAccount
+The LifeboatAccount contract allows direct access to certain functions like setLimit, setAllowlistEnabled etc. without proper access control checks.
+
+3. [LOW] Potential Overflow in PQDao
+In the PQDao contract, there's potential for overflow in vote counting due to use of uint32 for yes/no votes.
+
+4. [MEDIUM] Unchecked Return Values in PQAuth Library
+The PQAuth library performs staticcalls to precompiles but doesn't fully validate return values beyond basic length checks.
+
+5. [LOW] Potential Front-Running in PQDao
+The PQDao contract does not implement any protections against front-running attacks on proposal execution.
+
+6. [INFO] Unbounded Loop in PQDao
+The vote function in PQDao iterates through all members to check if they're valid voters, which could be expensive for large member lists.
+
+Note: the time of the run is approximate. The dashboard shows no timestamp. The screenshot saved with it (stage2-01-summary-and-first-findings.jpg) shows the executive summary and the first three findings; a separate score screenshot could not be taken because the browser connection dropped.

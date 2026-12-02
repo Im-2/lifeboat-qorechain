@@ -5,7 +5,7 @@
 | Stage | Status |
 | --- | --- |
 | QCAI stage 1 | **Run on 2 December 2026.** Score 85/100, risk MEDIUM, 6 findings. All six were assessed against the code (below). |
-| QCAI stage 2 | **Not run yet.** It is reserved for the final version of the contracts. |
+| QCAI stage 2 | **Run on 2 December 2026** on the same frozen source. Score 85/100, risk MEDIUM, 6 findings. Four repeat stage 1; two are new in wording or target and were assessed and tested. |
 | Third-party audit | None. |
 
 The QCAI auditor is an AI-assisted review. It is not a formal certification, and neither are our assessments of its findings: they are our own reading of the code, backed by the tests listed below. Anyone can re-run those tests with `forge test`.
@@ -36,11 +36,41 @@ A limit that remains worth stating: `PQDao`'s constructor loops over the member 
 
 | Check | Result |
 | --- | --- |
-| Foundry tests | 94 pass: unit, fuzz and three invariants. They use `MockPQC`, a mock of the precompiles. |
+| Foundry tests | 98 pass: unit, fuzz and three invariants. They use `MockPQC`, a mock of the precompiles. |
 | Real-chain runs | Every contract feature, including rotation, guardian recovery, the timelock, the escrow and the DAO, has been run on qorechain-diana. The transactions are in `deployments/diana.json`. |
 | Adversarial review | The timelock applies per call, so a holder of the PQ key could split a transfer to avoid it. Only the daily limit counts every call. The documentation and threat model say so; the deployed contract is unchanged. |
 | Cryptography inventory | `docs/cbom/` holds a QoreScan CBOM. QoreScan is an inventory aid, not an audit. |
 
 ## Stage 2
 
-Stage 2 will be run on the final version of the contracts. Because stage 1 produced no code change, the source to be audited is currently identical to stage 1's input. If a later change touches the contracts, stage 2 will audit that version, and this file will list its findings the same way.
+- **Run:** 2 December 2026, a little after 10:00 UTC (approximate; the dashboard shows no timestamp). Same settings as stage 1: "Ethereum (EVM/Solidity)", network switch on Testnet, 150 QOR.
+- **Input:** the same frozen source as stage 1, byte for byte ([`stage1-input-Lifeboat_flat.sol`](audit/stage1-input-Lifeboat_flat.sol), SHA-256 `ec74c040…defafc`). No contract changed between the two runs.
+- **Result:** security score **85**, risk level **MEDIUM**, quantum readiness **Not scored**, **6 findings**.
+- **Raw evidence:** [`audit/stage2-report-2026-12-02.txt`](audit/stage2-report-2026-12-02.txt) and one screenshot, [`stage2-01-summary-and-first-findings.jpg`](audit/stage2-01-summary-and-first-findings.jpg) (summary and the first three findings). A second screenshot could not be taken because the browser connection dropped; the full text was read from the page before that.
+- **Payment note:** two earlier attempts failed at the dashboard's payment step ("No wallet found", then "Send failed") before the wallet connection was fixed; no report was produced and nothing was charged for them. The run above is the one that completed.
+
+### Comparison with stage 1
+
+| | Stage 1 | Stage 2 |
+| --- | --- | --- |
+| Score | 85 | 85 |
+| Risk level | MEDIUM | MEDIUM |
+| Quantum readiness | Not scored | Not scored |
+| Findings | 6 (1 HIGH, 2 MEDIUM, 2 LOW, 1 INFO) | 6 (1 HIGH, 2 MEDIUM, 2 LOW, 1 INFO) |
+
+| Stage 2 finding | Severity | Relation to stage 1 | Assessment |
+| --- | --- | --- | --- |
+| 1. Potential reentrancy in `PQEscrow` ("`_pay` makes external calls without proper reentrancy protection") | HIGH | **Repeats stage 1 #1** | Not an issue. `_pay` is `private` and is reached only from `release` and `refund`, which are `nonReentrant`, and the deal status is set before the payment. Covered by the stage 1 tests `test_finding1_*`. |
+| 2. Missing access control in `LifeboatAccount` ("`setLimit`, `setAllowlistEnabled` etc. without proper access control") | MEDIUM | **Repeats stage 1 #2** | Not an issue. Those functions have the `onlySelf` modifier. Covered by `test_finding2_everySelfOnlyFunctionRejectsEveryoneElse`, which includes both named functions. |
+| 3. Potential overflow in `PQDao` (`uint32` yes/no counters) | LOW | **New** (a different contract from stage 1 #3) | Not an issue. Each member can vote once per proposal (`voted` mapping), so `yes + no` can never exceed the number of members, and `++` on a `uint32` is checked in Solidity 0.8. Reaching 2^32 would need over four billion distinct Lifeboat-account members, which the constructor's loop could not deploy within a block. Test: `testFuzz_stage2finding3_voteCountsNeverExceedTheMemberCount` (512 runs, with double votes refused). |
+| 4. Unchecked return values in `PQAuth` ("doesn't fully validate return values beyond basic length checks") | MEDIUM | **New** (stage 1 #4 was about account calls, not the precompile answers) | Not an issue as stated: the validation is strict. `verify` requires a successful call, a 32-byte answer and the value exactly 1. `registeredKey` decodes the answer by hand and refuses wrong boolean words, an algorithm word wider than `uint8`, a wrong offset, a length word that does not match the data, any truncation or trailing byte, plus an unregistered, unproven, wrong-algorithm or wrong-length key. Tests: `test_stage2finding4_everyMalformedKeyStatusAnswerIsRefused` (nine malformed variants), `..._wellFormedButUnacceptableKeysAreRefused`, and a control case showing a well-formed answer is accepted. The stage 1-era tests `test_verify*FailsClosed` and `test_keyStatus*FailsClosed` cover the same for `pqcVerify`. |
+| 5. Potential front-running in `PQDao` (execution) | LOW | **Repeats stage 1 #5** | Not applicable: voting closes the instant execution opens, and the call is fixed at proposal time. Covered by `test_finding5_*`. |
+| 6. Unbounded loop in `PQDao` ("`vote` iterates through all members") | INFO | **Repeats stage 1 #6** | Incorrect: `vote` has no loop. Covered by `test_finding6_*` (gas with 3 and with 120 members differs by less than 2,500). |
+
+Tests for stage 2 are in [`test/LifeboatAuditStage2.t.sol`](../test/LifeboatAuditStage2.t.sol). **No contract was changed, and none of the findings is a real bug.**
+
+### What the two runs tell us, and what they do not
+
+- The two runs agree on the headline (85, MEDIUM, six findings) and on four of the six findings. The two that differ are new wording or a neighbouring target of the same kind of claim, not new classes of problem. The auditor's wording of the "repeated" findings also changed between runs (for example, stage 1 blamed the `nonReentrant` modifier and stage 2 blames `_pay`), which is typical of AI-generated reports.
+- Each finding was checked against the code, and each check is backed by a test. That is our own assessment, not an independent one. An AI review that repeatedly reports behaviour the code does not have is not evidence of a vulnerability, and also not proof of safety.
+- Neither run is a formal audit, and Lifeboat has not had a third-party audit.

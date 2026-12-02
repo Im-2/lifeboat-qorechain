@@ -1,0 +1,27 @@
+[profile.default]
+src = "contracts"
+out = "out"
+libs = ["lib"]
+test = "test"
+script = "script"
+solc_version = "0.8.28"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 200
+remappings = ["forge-std/=lib/forge-std/src/"]
+fs_permissions = [{ access = "read-write", path = "./deployments" }]
+
+[fuzz]
+runs = 512
+
+[invariant]
+runs = 128
+depth = 32
+fail_on_revert = false
+
+[rpc_endpoints]
+diana = "https://evm-testnet.qore.host"
+
+[lint]
+# Timestamps drive deadlines and 24 h limit windows; a few seconds of validator drift is acceptable (see docs/THREAT_MODEL.md).
+exclude_lints = ["block-timestamp"]

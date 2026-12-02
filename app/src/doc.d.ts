@@ -6,3 +6,7 @@ declare module "*.md?doc" {
   };
   export default doc;
 }
+declare module "*.md?faq" {
+  const faq: { q: string; a: string }[];
+  export default faq;
+}

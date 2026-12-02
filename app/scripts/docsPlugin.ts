@@ -102,20 +102,44 @@ export function renderDoc(md: string): { segments: DocSegment[]; toc: DocToc[]; 
   return { segments, toc, title };
 }
 
+export interface FaqItem {
+  q: string;
+  a: string; // inline HTML
+}
+
+/** Questions and answers from the "## … FAQ" section: lines of the form `**Question?** Answer`. */
+export function extractFaq(md: string): FaqItem[] {
+  const m = /^## \d*\.?\s*FAQ\s*$/m.exec(md);
+  if (!m) return [];
+  const rest = md.slice(m.index + m[0].length);
+  const end = rest.search(/^(---|## )/m);
+  const body = end === -1 ? rest : rest.slice(0, end);
+  const marked = new Marked({ gfm: true });
+  const out: FaqItem[] = [];
+  for (const para of body.split(/\n\s*\n/)) {
+    const mm = /^\*\*(.+?\?)\*\*\s+([\s\S]+)$/.exec(para.trim());
+    if (mm) out.push({ q: mm[1].trim(), a: marked.parseInline(mm[2].trim().replace(/\n/g, " ")) as string });
+  }
+  return out;
+}
+
 export function docsPlugin(): Plugin {
   return {
     name: "lifeboat-docs",
     enforce: "pre",
     async resolveId(source, importer) {
-      if (!source.endsWith(".md?doc")) return null;
-      const r = await this.resolve(source.replace(/\?doc$/, ""), importer, { skipSelf: true });
-      return r ? `${r.id}?doc` : null;
+      const m = /\.md\?(doc|faq)$/.exec(source);
+      if (!m) return null;
+      const r = await this.resolve(source.replace(/\?(doc|faq)$/, ""), importer, { skipSelf: true });
+      return r ? `${r.id}?${m[1]}` : null;
     },
     load(id) {
-      if (!id.endsWith(".md?doc")) return null;
-      const file = id.replace(/\?doc$/, "");
+      const m = /\.md\?(doc|faq)$/.exec(id);
+      if (!m) return null;
+      const file = id.replace(/\?(doc|faq)$/, "");
       this.addWatchFile(file);
-      return `export default ${JSON.stringify(renderDoc(readFileSync(file, "utf8")))};`;
+      const md = readFileSync(file, "utf8");
+      return `export default ${JSON.stringify(m[1] === "doc" ? renderDoc(md) : extractFaq(md))};`;
     },
   };
 }

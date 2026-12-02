@@ -271,7 +271,7 @@ Each exposed balance and approval is listed with a link to fix it. **Migrate** m
 
 - The precompiles are correct, and the chain enforces hybrid signatures as documented (`hybrid_signature_mode: required`, `allow_classical_fallback: false` in the chain's PQC parameters).
 - Lifeboat runs on the QoreChain testnet. The precompiles are not live on mainnet.
-- QoreScan is an inventory aid (its result is in `docs/cbom/`). The QCAI audit is an AI-assisted review, and its results are recorded in `docs/AUDIT.md` once the runs are complete. Neither is a formal certification, and Lifeboat has not had a third-party audit.
+- QoreScan is an inventory aid (its result is in `docs/cbom/`). The QCAI audit is an AI-assisted review that has not been run yet; `docs/AUDIT.md` records its status. Neither is a formal certification, and Lifeboat has not had a third-party audit.
 - Measured on diana, a PQ-signed action costs about 250,000 to 290,000 gas. A guardian recovery with two signatures cost 504,568.
 - Your key is stored encrypted in your browser (AES-GCM under a PBKDF2 passphrase key). Anyone with your browser profile and passphrase can use it, and a compromised browser or extension can read it while it is unlocked.
 - Escrow and DAO treasury funds are held by the module contracts. A deal or proposal is only as trustworthy as the parties' PQ keys.
@@ -425,7 +425,7 @@ contract PQNote {
 
 **What if I lose my post-quantum key?** If you set guardians on a v2 account, k of them can move control to a new key after the security delay. Without guardians, the funds in the account cannot be moved. Your recovery phrase restores the key in any browser.
 
-**Is it audited?** The QCAI two-stage review is in progress, and its findings will be recorded in `docs/AUDIT.md`. Lifeboat has not had a third-party audit.
+**Is it audited?** Not yet. The QCAI two-stage audit has not been run, and `docs/AUDIT.md` records its status and will list findings once both stages are done. What exists today is 87 tests, real-chain runs of every feature and an adversarial review. Lifeboat has not had a third-party audit.
 
 ---
 

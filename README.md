@@ -149,9 +149,12 @@ Or open the Inspector with `#/inspector?tx=0x5db1f4f93aeb37fae9974b98fe46ddf18eb
   - `app/src/lib/qorex.ts` adapts the `MsgSend` encoder from `workshop-1/03-hybrid-inspector`.
   - The Inspector's native view follows the same inspector.
   - The `MockPQC` idea follows the vault's tests.
-- QoreChain kits: `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qorex-types`, `create-qorechain-dapp`.
-- [Foundry](https://github.com/foundry-rs/foundry) and [forge-std](https://github.com/foundry-rs/forge-std) (MIT/Apache-2.0), [viem](https://viem.sh) (MIT), [CosmJS](https://github.com/cosmos/cosmjs) (Apache-2.0), React and Vite (MIT).
-- Fonts: Instrument Serif and Inter (SIL OFL), via Google Fonts.
+- **QoreChain kits:** `create-qorechain-dapp` (the `fullstack-web` template, with the command shown above), `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qorex-types` (the QoreX wallet provider), and `@qorechain/qorescan` (the CBOM in `docs/cbom/`, run with `npx`). The QoreChain AI auditor at dashboard.qorechain.io produced the two audit reports.
+- **Contracts and tests:** [Foundry](https://github.com/foundry-rs/foundry) (`forge`, `cast`; MIT/Apache-2.0) and [forge-std](https://github.com/foundry-rs/forge-std) (MIT/Apache-2.0).
+- **Scripts:** [viem](https://viem.sh) (MIT), [ethers](https://github.com/ethers-io/ethers.js) (MIT), [CosmJS](https://github.com/cosmos/cosmjs) (Apache-2.0), [tsx](https://github.com/privatenumber/tsx) (MIT) and TypeScript (Apache-2.0).
+- **Frontend:** [React](https://react.dev) and [Vite](https://vitejs.dev) with `@vitejs/plugin-react` (MIT); [marked](https://github.com/markedjs/marked) (MIT), [highlight.js](https://highlightjs.org) (BSD-3-Clause) and `highlightjs-solidity` (BSD-3-Clause) render the docs page at build time; [sharp](https://sharp.pixelplumbing.com) (Apache-2.0) makes the hero images.
+- **Fonts:** Instrument Serif and Inter (SIL OFL 1.1), self-hosted from `@fontsource/instrument-serif` and `@fontsource-variable/inter`.
+- **Hosting and checks:** the static site runs on Vercel; Lighthouse was used for accessibility and performance checks.
 
 ## Licence
 
